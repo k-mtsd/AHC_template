@@ -1,0 +1,20 @@
+past_problems
+
+# ローカル調査、提供解法、公式ツール、実験結果。
+/research/
+
+# ローカルの作業計画・未実装の仕様案。実装済みの仕様と検証結果は管理する。
+/template/PLAN.md
+/template/design/plan_details.md
+/template/COMPONENT_CANDIDATES.md
+/template/description/rng.md
+/template/description/budget.md
+
+# 性能測定コード・保存結果・旧版比較はローカル専用。
+/template/benchmarks/
+
+# テスト・使用例・ベンチマークのビルド成果物。
+/template/build/
+
+# 生成器・ビルドスクリプトのPythonキャッシュ。
+/template/__pycache__/
