@@ -1,0 +1,1933 @@
+<!doctype html>
+<!-- AHC グリッドライブラリの利用ガイド -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AHC Template</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --ink: #17223a;
+  --text: #34435d;
+  --muted: #64738a;
+  --line: #dce3ec;
+  --soft: #f5f7fb;
+  --tint: #ecf2ff;
+  --blue: #2c54dc;
+  --orange: #e78931;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --bar: 68px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #111827;
+  --ink: #f0f5ff;
+  --text: #ced9ec;
+  --muted: #9faec5;
+  --line: #303e54;
+  --soft: #192336;
+  --tint: #1c3054;
+  --blue: #90b2ff;
+  --orange: #ffb261;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--paper);
+  font: 15px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic UI", Meiryo, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+a { text-decoration: none; color: var(--blue); }
+a:hover { text-decoration: underline; text-underline-offset: .22em; }
+button, input, select { font: inherit; color: inherit; }
+button, select, input[type=checkbox] { cursor: pointer; }
+button { border: 0; background: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+h1, h2, h3, strong, b { color: var(--ink); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.45; letter-spacing: -.025em; }
+h1 { font-size: clamp(26px, 3vw, 36px); }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; }
+code, pre, kbd { font-family: var(--mono); }
+svg:not(.map) { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.symbols { display: none; }
+.wrap { margin: auto; width: min(1160px, 91%); }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+header .wrap, header a, header nav, .actions, .btn, .toolbar, .search, .related, .card-title, .card nav {
+  display: flex;
+  align-items: center;
+}
+header .wrap { height: var(--bar); gap: 22px; }
+header a { font-weight: 600; gap: 9px; color: var(--muted); }
+header a:hover, .btn:hover, .card h2 a:hover { text-decoration: none; }
+.brand { color: var(--ink); font: 750 21px/1.2 Arial, sans-serif; letter-spacing: -.055em; white-space: nowrap; }
+.brand svg { height: 34px; width: 34px; stroke: none; }
+header nav { height: 100%; margin: 0 auto 0 26px; gap: 32px; }
+header nav a { position: relative; height: 100%; font-size: 14px; }
+header nav a[aria-current]::after {
+  content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 3px; background: var(--blue);
+}
+header nav a:hover, header nav a[aria-current], .card:hover h2 a, aside a:hover, button:hover { color: var(--blue); }
+#theme, .to-top {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+  color: var(--text); border: 1px solid var(--line); background: var(--paper);
+}
+#theme:hover, .btn:hover, .to-top:hover { background: var(--soft); color: var(--blue); }
+.to-top { position: fixed; bottom: 24px; right: 22px; z-index: 3; box-shadow: 0 3px 12px #1a325415; font-size: 20px; }
+main { padding-bottom: 72px; }
+.index { scroll-margin-top: var(--bar); }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 42px 0 34px; }
+.eyebrow {
+  font: bold 12px/1.5 var(--mono); color: var(--blue); text-transform: uppercase; letter-spacing: .13em;
+  display: flex; align-items: center; gap: 9px; margin-bottom: 6px;
+}
+.eyebrow::before { content: ""; display: block; background: var(--blue); height: 2px; width: 21px; }
+.hero p { color: var(--muted); margin-top: 8px; font-size: 14px; }
+.actions { gap: 12px; }
+.btn, .search, select {
+  padding: 0 17px; height: 44px; font-size: 14px; border: 1px solid var(--line);
+  background: var(--paper); border-radius: 9px; white-space: nowrap;
+}
+.btn { color: var(--text); gap: 9px; font-weight: 600; width: fit-content; }
+.btn.primary { background: #325bed; border-color: #325bed; color: white; font-family: var(--mono); }
+.btn.primary:hover { background: #2248d5; }
+.toolbar { gap: 18px; justify-content: space-between; }
+.search { gap: 10px; color: var(--muted); flex: 1; min-width: 160px; padding: 0 12px 0 15px; }
+.search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px var(--tint); }
+.search input { border: 0; outline: none; padding: 0; min-width: 0; flex: 1; height: 100%; background: none; color: var(--ink); }
+.search input::placeholder { color: var(--muted); }
+kbd { font-size: 13px; padding: 0 6px; line-height: 21px; border: 1px solid var(--line); border-radius: 4px; }
+.related { flex-wrap: wrap; gap: 8px 22px; font-size: 14px; font-weight: 550; }
+.related a { color: var(--text); }
+.related a:hover { color: var(--blue); }
+#template .search { max-width: 440px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 24px; }
+.card {
+  display: flex; flex-direction: column; position: relative; padding: 24px 24px 0;
+  border: 1px solid var(--line); border-radius: 13px; background: var(--paper);
+}
+.card:hover { border-color: var(--blue); box-shadow: 0 6px 14px #2246920b; }
+.card-title { gap: 12px; }
+.card-title svg:first-child { width: 39px; height: 39px; padding: 7px; color: var(--blue); background: var(--tint); border-radius: 9px; stroke-width: 2.3; }
+.card-title svg:last-child { margin-left: auto; color: var(--muted); }
+.card h2 { font-size: 18px; }
+.card h2 a { color: var(--ink); }
+.card h2 a::before { content: ""; position: absolute; inset: 0; }
+.card code { display: block; margin: 18px 0 7px; font-weight: 600; color: var(--blue); font-size: 13px; overflow-wrap: anywhere; }
+.card p { margin-bottom: 20px; font-size: 14px; }
+.card nav { z-index: 1; margin-top: auto; border-top: 1px solid var(--line); padding: 13px 0; gap: 22px; font-size: 13px; }
+.card nav a { color: var(--text); font-weight: 600; }
+.card nav a:hover { color: var(--blue); }
+.empty { text-align: center; padding: 68px 12px; }
+.empty button { color: var(--blue); margin-left: 8px; }
+.start { margin-top: 34px; border-radius: 12px; background: var(--soft); padding: 24px 28px; font-size: 14px; }
+.start h2 { font-size: 18px; margin-bottom: 8px; }
+.start p { margin-bottom: 8px; }
+
+.crumb { display: flex; align-items: center; gap: 10px; padding: 29px 0 24px; color: var(--muted); font-size: 14px; }
+.crumb::before { content: "←"; color: var(--blue); }
+.reading { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: clamp(30px, 5vw, 80px); }
+aside { align-self: start; position: sticky; top: calc(var(--bar) + 26px); max-height: calc(100vh - var(--bar) - 50px); overflow: auto; font-size: 13px; }
+aside a { color: var(--muted); display: block; padding: 5px 12px; border-radius: 6px; }
+aside a[aria-current] { color: var(--blue); background: var(--tint); font-weight: 600; }
+.toc { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+.toc summary { font-weight: bold; color: var(--ink); cursor: pointer; padding: 0 12px 8px; }
+.compat { margin-bottom: 1.2em; background: var(--soft); border-radius: 9px; padding: 12px 16px; font-size: 14px; }
+.compat summary { color: var(--blue); cursor: pointer; font-weight: 600; }
+.compat[open] summary { margin-bottom: 12px; }
+.compat .code { margin-bottom: 0; }
+article { line-height: 1.92; font-size: 16px; overflow-wrap: anywhere; }
+article h1 { margin-bottom: 24px; font-size: clamp(23px, 2.25vw, 31px); }
+article h2, article h3 { margin: 2em 0 .85em; scroll-margin-top: calc(var(--bar) + 24px); }
+article h2 { border-bottom: 1px solid var(--line); padding-bottom: .4em; }
+article p, article ul, article ol, .table, .code { margin: 0 0 1.1em; }
+article ul, article ol { padding-left: 1.6em; }
+article li { margin: .35em 0; }
+article li::marker { color: var(--blue); }
+article :not(pre) > code { color: var(--ink); background: var(--soft); font-size: .9em; padding: .16em .33em; border-radius: 4px; }
+.code { background: #151e32; color: #e0eafa; border-radius: 10px; overflow: hidden; }
+.code div { display: flex; align-items: center; justify-content: space-between; padding: 7px 18px; font-size: 12px; border-bottom: 1px solid #344058; color: #b6c6df; }
+.code div span { font: bold 12px var(--mono); text-transform: uppercase; }
+.code .keyword { color: #c7adff; }
+.code .literal { color: #fbcc87; }
+.code .type { color: #82dcf1; }
+.code .comment { color: #a0b6cf; }
+.copy:hover { color: white; }
+pre { padding: 16px 18px; margin: 0; font-size: 14px; overflow: auto; line-height: 1.65; tab-size: 4; }
+.table { border: 1px solid var(--line); border-radius: 9px; overflow: auto; }
+table { border-spacing: 0; font-size: 14px; line-height: 1.7; width: 100%; }
+td, th { text-align: left; vertical-align: top; padding: 10px 13px; min-width: 8em; border-bottom: 1px solid var(--line); }
+td + td, th + th { border-left: 1px solid var(--line); }
+th { color: var(--ink); background: var(--soft); }
+tr:last-child td { border-bottom: 0; }
+@media (max-width: 1040px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reading { grid-template-columns: minmax(0, 1fr) 190px; }
+}
+@media (max-width: 850px) {
+  .hero { padding: 30px 0 24px; }
+  #template .hero, .toolbar { flex-wrap: wrap; gap: 16px; }
+  .search { flex-basis: 100%; }
+  #template .search { max-width: none; }
+  .reading { display: flex; flex-direction: column-reverse; gap: 22px; }
+  aside { width: 100%; position: static; overflow: visible; max-height: none; }
+  aside nav { display: flex; flex-wrap: wrap; white-space: nowrap; padding-bottom: 4px; }
+  aside a { padding: 6px 9px; }
+  .toc { margin-top: 6px; padding-top: 10px; }
+  .toc summary { padding: 0 9px; }
+  .brand { font-size: 19px; }
+  header nav { margin-left: 10px; gap: 22px; }
+  header .wrap { gap: 12px; }
+  .crumb { padding: 20px 0; }
+}
+@media (max-width: 680px) {
+  :root { --bar: 56px; }
+  header .wrap { gap: 10px; }
+  header nav a { font-size: 13px; }
+  header nav { margin-left: auto; gap: 16px; }
+  header nav a svg { display: none; }
+  .brand { font-size: 17px; gap: 6px; }
+  .brand svg { height: 26px; width: 26px; }
+  #theme { width: 30px; height: 30px; flex-shrink: 0; }
+  #theme svg { width: 16px; }
+  .hero p { font-size: 13px; }
+  .cards { grid-template-columns: minmax(0, 1fr); margin-top: 18px; gap: 14px; }
+  .card { padding: 18px 18px 0; }
+  .card code { margin-top: 12px; }
+  .start { padding: 18px; }
+  .related { font-size: 13px; gap: 8px 16px; }
+  .search input { font-size: 16px; }
+  .search kbd { display: none; }
+  .btn { padding: 0 13px; }
+  article { font-size: 15px; }
+  article h2 { font-size: 19px; }
+  pre { font-size: 13px; }
+}
+@media (max-width: 374px) {
+  .brand { font-size: 0; gap: 0; }
+  header nav { gap: 20px; }
+}
+@media print {
+  header, aside, .copy, .to-top, .toolbar, .chips { display: none !important; }
+  .wrap, .reading { display: block; width: 100%; }
+  .code, pre { color: #111; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body data-home="template">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="grid_path" viewBox="0 0 32 32"><path d="M6 23V12h10v10h10V9"/><circle cx="6" cy="26" r="3"/><circle cx="26" cy="6" r="3"/></symbol>
+  <symbol id="grid" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="2"/><path d="M12 4v24m8 0V4M4 12h24m0 8H4"/><path fill="currentColor" d="M12 12h8v8h-8z"/></symbol>
+  <symbol id="grid_ops" viewBox="0 0 32 32"><path d="M3 10 16 3l13 7-13 7zM3 16l13 7 13-7M3 22l13 7 13-7"/></symbol>
+  <symbol id="grid_search" viewBox="0 0 32 32"><rect x="3" y="4" width="10" height="10" rx="2"/><rect x="3" y="18" width="10" height="10" rx="2"/><rect x="19" y="11" width="10" height="10" rx="2"/><path d="M13 9h3v14h-3m3-7h3"/></symbol>
+  <symbol id="shortest_path" viewBox="0 0 32 32"><path d="m8 19 6-10m5 0 6 11m-14 3h10"/><circle cx="16" cy="6" r="4"/><circle cx="6" cy="23" r="4"/><circle cx="26" cy="23" r="4"/></symbol>
+  <symbol id="search_noise" viewBox="0 0 32 32"><path d="M3 16h4l4-11 6 22 5-16 3 5h4"/></symbol>
+</svg>
+<header><div class="wrap">
+  <a class="brand" href="#template">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#325bed"/>
+      <path d="M9 25v-9h9v9h9V10" fill="none" stroke="white" stroke-width="2.7" stroke-linejoin="round"/>
+      <circle cx="9" cy="25" r="3" fill="white"/><circle cx="27" cy="10" r="3" fill="#ffcd68"/>
+    </svg>AHC Template</a>
+  <nav aria-label="メイン"><a href="#template"><svg><use href="#code"/></svg>部品一覧</a></nav>
+
+  <button id="theme" aria-label="配色を切り替える" title="配色を切り替える"><svg><use href="#moon"/></svg></button>
+</div></header>
+<main class="wrap">
+  <noscript>ページの切り替えと検索には JavaScript を有効にしてください。</noscript>
+
+  <section id="template" class="index">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">C++17 Library</div>
+      <h1>グリッド操作と経路探索</h1>
+      <p>グリッド操作と経路探索の 6 部品。標準ライブラリだけで使えます。</p>
+    </div>
+    <div class="actions"><a class="btn primary" href="#template/README">導入手順と最小例 →</a></div>
+  </div>
+  <div class="toolbar">
+    <label class="search"><svg><use href="#search"/></svg>
+      <input type="search" placeholder="用途・API 名で検索" aria-label="テンプレートを検索"><kbd>/</kbd>
+    </label>
+    <nav class="related"><a href="#template/examples/README">使用例一覧</a>
+    <a href="#template/description/reference/README">API 一覧</a>
+    <a href="#template/src/README">ヘッダの依存関係</a></nav>
+  </div>
+  <div class="cards"><section class="card" data-key="grid_path">
+  <div class="card-title"><svg><use href="#grid_path"/></svg>
+    <h2><a href="#template/description/grid_path">盤面の経路探索</a></h2>
+    <svg><use href="#chev"/></svg></div>
+  <code>GridSearch</code>
+  <p>壁を避けて最短経路を復元。移動費用に応じて BFS・0/1 BFS・Dijkstra を切り替える。</p>
+  <nav><a href="#template/description/grid_path@操作ごとの計算量">計算量</a>
+  <a href="#template/description/reference/grid_path">API 仕様</a>
+  <a href="#template/examples/grid_path_minimal">使用例</a></nav>
+</section>
+
+<section class="card" data-key="grid">
+  <div class="card-title"><svg><use href="#grid"/></svg>
+    <h2><a href="#template/description/grid">グリッドの基本操作</a></h2>
+    <svg><use href="#chev"/></svg></div>
+  <code>Grid / GridShape</code>
+  <p>盤面の値を読み書きし、座標と ID を変換。4・8 近傍や直線上のマスを調べる。</p>
+  <nav><a href="#template/description/grid@操作ごとの計算量">計算量</a>
+  <a href="#template/description/reference/grid">API 仕様</a>
+  <a href="#template/examples/grid_minimal">使用例</a></nav>
+</section>
+
+<section class="card" data-key="grid_ops">
+  <div class="card-title"><svg><use href="#grid_ops"/></svg>
+    <h2><a href="#template/description/grid_ops">盤面操作と集計</a></h2>
+    <svg><use href="#chev"/></svg></div>
+  <code>PrefixSum2D / GridDifference2D</code>
+  <p>ピースを回転・反転して貼り付ける。矩形の和を何度も求めるなら累積和を使う。</p>
+  <nav><a href="#template/description/grid_ops@いつ使うか操作ごとの計算量">計算量</a>
+  <a href="#template/description/reference/grid_ops">API 仕様</a>
+  <a href="#template/examples/grid_ops_minimal">使用例</a></nav>
+</section>
+
+<section class="card" data-key="grid_search">
+  <div class="card-title"><svg><use href="#grid_search"/></svg>
+    <h2><a href="#template/description/grid_search">連結成分と軽量 BFS</a></h2>
+    <svg><use href="#chev"/></svg></div>
+  <code>connected_components4 / Bfs4</code>
+  <p>空き領域を番号で分ける。1マス削除による分断のチェックには 3×3 の局所連結判定を使う。</p>
+  <nav><a href="#template/description/grid_search@操作ごとの計算量">計算量</a>
+  <a href="#template/description/reference/grid_search">API 仕様</a>
+  <a href="#template/examples/grid_search_minimal">使用例</a></nav>
+</section>
+
+<section class="card" data-key="shortest_path">
+  <div class="card-title"><svg><use href="#shortest_path"/></svg>
+    <h2><a href="#template/description/shortest_path">状態 ID の最短路</a></h2>
+    <svg><use href="#chev"/></svg></div>
+  <code>ShortestPath</code>
+  <p>向きや時刻で移動条件が変わるときに、状態と遷移を自分で定義して探索する。</p>
+  <nav><a href="#template/description/shortest_path@操作ごとの計算量">計算量</a>
+  <a href="#template/description/reference/shortest_path">API 仕様</a>
+  <a href="#template/examples/grid_state_minimal">使用例</a></nav>
+</section>
+
+<section class="card" data-key="search_noise">
+  <div class="card-title"><svg><use href="#search_noise"/></svg>
+    <h2><a href="#template/description/search_noise">辺ノイズ</a></h2>
+    <svg><use href="#chev"/></svg></div>
+  <code>EdgeNoise / with_edge_noise</code>
+  <p>同じ辺には同じノイズを加え、seed ごとに経路の候補を作る。元の費用で再評価する。</p>
+  <nav><a href="#template/description/search_noise@操作ごとの計算量">計算量</a>
+  <a href="#template/description/reference/search_noise">API 仕様</a>
+  <a href="#template/examples/grid_unified_minimal">使用例</a></nav>
+</section>
+</div>
+  <div class="empty" role="status" hidden>該当する部品がありません。<button>検索をクリア</button></div>
+  <section class="start">
+    <h2>壁のある盤面で最短路を求める</h2>
+    <p>移動回数を最小にするなら BFS、辺の費用が 0 か 1 なら 0/1 BFS、それ以外の非負費用なら Dijkstra を選びます。</p>
+    <a href="#template/description/grid_path">3 つの方法をコードで比較する →</a>
+  </section>
+</section>
+
+  <section id="reader" hidden></section>
+</main>
+<a class="to-top" href="#" aria-label="ページの先頭へ" hidden>↑</a>
+<template id="template/README">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>AHC グリッドライブラリ</h1>
+<p><strong><code>template/single_include/ahc_grid.hpp</code> を1ファイルコピーすれば使えます。</strong>
+C++17・標準ライブラリのみ。提出コードの先頭へ中身を貼り付けても使えます。</p>
+<h2 id="まず壁ありbfsを動かす">まず壁ありBFSを動かす</h2>
+<p><code>#</code> が壁、<code>.</code> が通れるマスです。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+<span class="keyword">#include</span> &lt;iostream&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">auto</span> moves = <span class="type">ahc::GridMoves4</span>::from_strings({
+        <span class="literal">"..."</span>,
+        <span class="literal">".#."</span>,
+        <span class="literal">"..."</span>
+    });
+    <span class="type">ahc::GridSearch</span>&lt;&gt; search(moves.shape());
+    <span class="keyword">const</span> <span class="type">ahc::Cell</span> start{0, 0}, goal{2, 2};
+
+    search.run_to(start, goal, moves);
+    std::cout &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">'\n'</span>;      <span class="comment">// 4</span>
+    std::cout &lt;&lt; search.directions_to(goal) &lt;&lt; <span class="literal">'\n'</span>; <span class="comment">// 例: RRDD</span>
+}</code></pre></div>
+<p><code>main.cpp</code> と <code>ahc_grid.hpp</code> を同じディレクトリに置き、<code>g++ -std=c++17 -O2 main.cpp</code> でコンパイルできます。
+全マスへの距離を求めるなら <code>search.run(start, moves)</code> にします。</p>
+<h2 id="やりたいことから選ぶ">やりたいことから選ぶ</h2>
+<div class="table"><table>
+<tr><th>やりたいこと</th><th>ガイド</th></tr>
+<tr><td>壁ありBFS、0/1費用、コスト付き探索、ランダムな経路</td><td><a href="#template/description/grid_path">盤面の経路探索</a></td></tr>
+<tr><td>盤面を持つ、座標とIDを変換する、4/8近傍を回す</td><td><a href="#template/description/grid">グリッドの基本操作</a></td></tr>
+<tr><td>ピースを回転・貼付する、矩形内の壁や得点を集計する、被覆数をまとめて作る</td><td><a href="#template/description/grid_ops">盤面操作と集計</a></td></tr>
+<tr><td>連結成分、1マス削除の局所連結判定、結果配列を直接使う軽量BFS</td><td><a href="#template/description/grid_search">連結成分と軽量BFS</a></td></tr>
+<tr><td>向き・時刻を状態に含める、一般グラフを探索する</td><td><a href="#template/description/shortest_path">状態IDの最短路</a></td></tr>
+<tr><td>自作の探索に固定ノイズだけ加える</td><td><a href="#template/description/search_noise">辺ノイズ</a></td></tr>
+</table></div>
+<p>各ガイドに具体的な用途、動く使用例、操作ごとの時間・メモリ計算量を載せています。型・例外・寿命や計算量の詳しい条件は <a href="#template/description/reference/README">詳細仕様</a> を使ってください。
+そのまま動くコードは <a href="#template/examples/README">使用例一覧</a> にあります。</p>
+</article><aside><nav><a href="#template/README" aria-current="page">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/examples/README">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>最小使用例</h1>
+<p>どの例も小さい自作盤面で動き、入力は不要です。
+最初は <a href="#template/examples/grid_unified_minimal">grid_unified_minimal.cpp</a> を実行すると、壁ありBFS・費用付き・ノイズ付きの切替を確認できます。</p>
+<div class="table"><table>
+<tr><th>使用例</th><th>内容</th></tr>
+<tr><td><a href="#template/examples/grid_unified_minimal">grid_unified_minimal.cpp</a></td><td>単一ヘッダだけを取り込み、設定引数でBFS・0/1 BFS・Dijkstra・ノイズを切り替える</td></tr>
+<tr><td><a href="#template/examples/grid_minimal">grid_minimal.cpp</a></td><td>文字盤面、障害物を除く近傍、直線走査、周期境界</td></tr>
+<tr><td><a href="#template/examples/grid_ops_minimal">grid_ops_minimal.cpp</a></td><td>回転と貼付け、矩形加算、累積和</td></tr>
+<tr><td><a href="#template/examples/grid_search_minimal">grid_search_minimal.cpp</a></td><td>単一／複数始点BFS、経路、最寄り始点、連結成分、1マス削除の局所連結判定</td></tr>
+<tr><td><a href="#template/examples/grid_path_minimal">grid_path_minimal.cpp</a></td><td>0/1・Dijkstra、到着セル費用、同点乱択・固定ノイズ、距離上限、始点別初期費用</td></tr>
+<tr><td><a href="#template/examples/grid_state_minimal">grid_state_minimal.cpp</a></td><td>位置×向きの曲がり費用、位置×時刻の予約回避・待機</td></tr>
+</table></div>
+<div class="code"><div><span>sh</span><button type="button" class="copy">コピー</button></div><pre><code>python3 template/build.py examples
+# 単一ヘッダだけで直接ビルドする例。
+g++ -std=c++17 -O2 -Itemplate/single_include template/examples/grid_unified_minimal.cpp -o /tmp/grid_unified_minimal</code></pre></div>
+<p>最初は <a href="#template/examples/grid_unified_minimal">grid_unified_minimal.cpp</a> を使う。その他の例は個別ヘッダの使い方も示す。単一ヘッダには同じAPIが含まれるため、includeを <code>ahc_grid.hpp</code> に置き換えて利用できる。</p>
+<p>座標を渡すときは <code>ahc::Cell{row, col}</code> と書く。単なる <code>{a, b}</code> は2個のセルIDを持つ始点列として扱う。時刻ごとに条件が変わる場合は、セルだけを訪問済みにせず、状態拡張の例を使う。</p>
+</article><aside><nav><a href="#template/README">導入手順</a><a href="#template/examples/README" aria-current="page">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/src/README">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>実装の配置</h1>
+<p><strong>C++17・ヘッダオンリー・標準ライブラリのみ。コメントは日本語。</strong> 通常の導入は <code>ahc_grid.hpp</code> の1ファイルでよい。本ディレクトリの6ヘッダは保守用の原本で、必要な部品だけの個別導入にも使える。<a href="#template/README">部品一覧</a> から使い方を参照する。</p>
+<div class="table"><table>
+<tr><th>ヘッダ</th><th>用途</th><th>必須のローカル依存</th></tr>
+<tr><td><code>grid.hpp</code></td><td>座標・近傍・盤面</td><td>なし</td></tr>
+<tr><td><code>grid_ops.hpp</code></td><td>盤面変換・矩形集計</td><td><code>grid.hpp</code></td></tr>
+<tr><td><code>grid_search.hpp</code></td><td>軽量な全距離BFS・連結成分・3×3局所連結判定</td><td><code>grid.hpp</code></td></tr>
+<tr><td><code>shortest_path.hpp</code></td><td>状態IDのBFS・0–1 BFS・Dijkstra</td><td>なし</td></tr>
+<tr><td><code>grid_path.hpp</code></td><td>設定で切り替える盤面探索・壁・セル費用</td><td><code>grid.hpp</code>、<code>shortest_path.hpp</code>、<code>search_noise.hpp</code></td></tr>
+<tr><td><code>search_noise.hpp</code></td><td>固定辺ノイズ</td><td>なし</td></tr>
+</table></div>
+</article><aside><nav><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README" aria-current="page">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/README">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>使い方ガイド</h1>
+<p>最初は <a href="#template/description/grid_path">盤面の経路探索</a> から読んでください。
+どの機能も <code>ahc_grid.hpp</code> の1ファイルで使えます。</p>
+<div class="table"><table>
+<tr><th>用途</th><th>ガイド</th></tr>
+<tr><td>壁ありBFS・0/1 BFS・Dijkstra・ランダムな経路</td><td><a href="#template/description/grid_path">盤面の経路探索</a></td></tr>
+<tr><td>盤面・座標・方向・近傍・直線走査</td><td><a href="#template/description/grid">グリッドの基本操作</a></td></tr>
+<tr><td>ピースの回転・貼付、矩形内の壁や得点の集計、被覆数の一括計算</td><td><a href="#template/description/grid_ops">盤面操作と集計</a></td></tr>
+<tr><td>セルの連結成分・3×3局所連結判定・軽量な全距離BFS</td><td><a href="#template/description/grid_search">連結成分と軽量BFS</a></td></tr>
+<tr><td>向き・時刻などを含む状態、一般グラフ</td><td><a href="#template/description/shortest_path">状態IDの最短路</a></td></tr>
+<tr><td>自作の費用関数に固定ノイズを加える</td><td><a href="#template/description/search_noise">辺ノイズ</a></td></tr>
+</table></div>
+<p>各ガイドに、いつ使うかと主要操作の時間・メモリ計算量を載せています。全API・例外・寿命や計算量の詳しい条件は <a href="#template/description/reference/README">詳細仕様</a>、実行できるコードは <a href="#template/examples/README">使用例一覧</a> にあります。</p>
+</article><aside><nav><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/reference/README">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>詳細仕様</h1>
+<p>型・引数・境界・例外・結果の寿命・計算量を確認するためのページです。
+初めて使う場合は <a href="#template/description/README">使い方ガイド</a> へ戻ってください。</p>
+<div class="table"><table>
+<tr><th>部品</th><th>詳細仕様</th><th>使い方</th></tr>
+<tr><td><code>GridSearch</code>・壁・費用</td><td><a href="#template/description/reference/grid_path">grid_path</a></td><td><a href="#template/description/grid_path">盤面の経路探索</a></td></tr>
+<tr><td><code>Grid</code>・<code>GridShape</code>・方向</td><td><a href="#template/description/reference/grid">grid</a></td><td><a href="#template/description/grid">グリッドの基本操作</a></td></tr>
+<tr><td>盤面変換・矩形集計</td><td><a href="#template/description/reference/grid_ops">grid_ops</a></td><td><a href="#template/description/grid_ops">盤面操作と集計</a></td></tr>
+<tr><td><code>Bfs4</code>・連結成分・<code>local_component_count4</code></td><td><a href="#template/description/reference/grid_search">grid_search</a></td><td><a href="#template/description/grid_search">連結成分と軽量BFS</a></td></tr>
+<tr><td><code>ShortestPath</code></td><td><a href="#template/description/reference/shortest_path">shortest_path</a></td><td><a href="#template/description/shortest_path">状態IDの最短路</a></td></tr>
+<tr><td><code>EdgeNoise</code></td><td><a href="#template/description/reference/search_noise">search_noise</a></td><td><a href="#template/description/search_noise">辺ノイズ</a></td></tr>
+</table></div>
+</article><aside><nav><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README" aria-current="page">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/grid_path">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>盤面で経路を探す</h1>
+<p><code>ahc_grid.hpp</code> をコピーして使う。上下左右の移動に対応し、壁・費用・探索方法を引数で指定する。C++17、追加ライブラリは不要。</p>
+<h2 id="いつ使うか">いつ使うか</h2>
+<div class="table"><table>
+<tr><th>やりたいこと</th><th>選ぶ操作</th></tr>
+<tr><td>壁を避けて最少手数で目的地へ行く</td><td>BFSの <code>run_to</code></td></tr>
+<tr><td>無料の移動と、1回分の費用がかかる移動を組み合わせる</td><td>0/1 BFS</td></tr>
+<tr><td>地形・通行料などの合計費用を最小にする</td><td>Dijkstra</td></tr>
+<tr><td>複数の拠点から各セルへの最小費用と担当拠点を求める</td><td>複数始点の <code>run</code> と <code>root</code></td></tr>
+<tr><td>探索に渡す経路候補をseedごとに変える</td><td>最短距離を保つなら <code>tie_seed</code>、遠回りも許すなら費用ノイズ</td></tr>
+</table></div>
+<p>向きや時刻でも次の移動が変わる場合は、<a href="#template/description/shortest_path">状態を増やせるShortestPath</a> を使う。</p>
+<h2 id="壁を避けるbfs">壁を避けるBFS</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+<span class="keyword">#include</span> &lt;iostream&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">auto</span> moves = <span class="type">ahc::GridMoves4</span>::from_strings({<span class="literal">"..#.."</span>, <span class="literal">"....."</span>, <span class="literal">"....."</span>});
+    <span class="keyword">const</span> <span class="type">ahc::Cell</span> start{0, 0}, goal{0, 4};
+    <span class="type">ahc::GridSearch</span>&lt;&gt; search(moves.shape());
+
+    search.run_to(start, goal, moves);
+    std::cout &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">'\n'</span>;      <span class="comment">// 6。</span>
+    std::cout &lt;&lt; search.directions_to(goal) &lt;&lt; <span class="literal">'\n'</span>; <span class="comment">// U/R/D/Lの移動列。</span>
+    <span class="keyword">auto</span> cells = search.cell_path_to(goal);          <span class="comment">// 始点・終点を含む座標列。</span>
+}</code></pre></div>
+<p><code>#</code> が通れないセル。<code>set_blocked(p)</code> でセルを、<code>set_wall(p, ahc::Dir4::Right)</code> で右隣との辺を塞げる。最後の引数に <code>false</code> を渡すと解除する。</p>
+<p><code>run_to</code> は目標で止まり、<code>run(start, moves)</code> は到達できる全セルを調べる。目標へ到達できなければ距離は <code>-1</code>、経路は空になる。</p>
+<p>以下のコードは、この例の <code>main</code> 内に順に追加して試せる。</p>
+<h2 id="01の費用を最小化する">0/1の費用を最小化する</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="type">ahc::Grid</span>&lt;<span class="keyword">int</span>&gt; cost(moves.shape(), 0);
+cost(1, 2) = 1;
+<span class="type">ahc::GridSearchOptions</span>&lt;&gt; options;
+options.algorithm = <span class="type">ahc::SearchAlgorithm</span>::ZeroOneBfs;
+
+search.run_to(start, goal, moves, options, <span class="type">ahc::enter_cost</span>(cost));
+std::cout &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">'\n'</span>; <span class="comment">// 0。下の行を回れば通過料は不要。</span></code></pre></div>
+<p><code>enter_cost(cost)</code> は移動先のセルの費用を使う。始点の費用は含めない。0/1 BFSは、各移動の費用が厳密に0か1のときに使う。</p>
+<h2 id="一般の非負費用を最小化する">一般の非負費用を最小化する</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code>cost.fill(1);
+cost(1, 2) = 9;
+options.algorithm = <span class="type">ahc::SearchAlgorithm</span>::Dijkstra;
+
+search.run_to(start, goal, moves, options, <span class="type">ahc::enter_cost</span>(cost));
+std::cout &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">'\n'</span>; <span class="comment">// 8。高いセルを避ける。</span></code></pre></div>
+<p>辺ごとの費用なら、最後の引数に <code>[](int from, int to) { return ...; }</code> を渡す。通行条件は別なので、壁を巨大な費用で表す必要はない。</p>
+<p><code>GridSearch&lt;&gt;</code> の距離は <code>int64_t</code>。小数費用を使う場合は、探索器と設定を <code>GridSearch&lt;double&gt;</code>・<code>GridSearchOptions&lt;double&gt;</code> に揃える。Dijkstraの費用は有限・非負にする。</p>
+<h2 id="違う経路の候補を作る">違う経路の候補を作る</h2>
+<p>最短距離を保ち、同点の経路を選ぶ順序だけ変えるなら <code>tie_seed</code> を指定する。BFS・0/1 BFS・Dijkstraで使える。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="type">ahc::GridSearchOptions</span>&lt;&gt; ties;
+ties.tie_seed = 42;
+search.run_to(start, goal, moves, ties); <span class="comment">// BFS。距離は6のまま。</span></code></pre></div>
+<p>遠回りも許して候補を変えるなら、Dijkstraの各辺の費用に0〜幅の固定ノイズを足す。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="type">ahc::GridSearch</span>&lt;<span class="keyword">double</span>&gt; noisy_search(moves.shape());
+<span class="type">ahc::GridSearchOptions</span>&lt;<span class="keyword">double</span>&gt; noisy;
+noisy.algorithm = <span class="type">ahc::SearchAlgorithm</span>::Dijkstra;
+noisy.noise = <span class="type">ahc::NoiseOptions</span>{0.2, 42}; <span class="comment">// ノイズ幅、seed。</span>
+noisy_search.run_to(start, goal, moves, noisy, <span class="type">ahc::enter_cost</span>(cost));
+<span class="keyword">auto</span> candidate = noisy_search.cell_path_to(goal);</code></pre></div>
+<p>ノイズは各辺で固定され、同じ入力・seedなら再現できる。返る距離にはノイズも含まれるので、元の費用で評価する場合は経路から計算する。ノイズには浮動小数の距離型が必要。</p>
+<p>どちらもseedを変えたときの経路変更や、一様な抽出は保証しない。設定を使い回す場合は <code>options = {};</code> で初期状態へ戻せる。</p>
+<h2 id="複数始点近場だけの探索">複数始点・近場だけの探索</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code>search.run(std::vector&lt;<span class="type">ahc::Cell</span>&gt;{{0, 0}, {2, 4}}, moves);
+<span class="keyword">int</span> nearest = search.root(goal); <span class="comment">// 選ばれた始点のセルID。この例は14。</span>
+
+<span class="type">ahc::GridSearchOptions</span>&lt;&gt; nearby;
+nearby.max_distance = 3;
+search.run(start, moves, nearby); <span class="comment">// 距離3以下の全セルを調べる。</span></code></pre></div>
+<p><code>root</code>・<code>parent</code> はセルID、<code>path_to</code> はID列を返す。IDは <code>row * width + col</code>。座標で指定するときは <code>ahc::Cell{row, col}</code> と書く（裸の <code>{0, 1}</code> はIDが0と1の2始点）。</p>
+<h2 id="結果を読むときの注意">結果を読むときの注意</h2>
+<ul>
+<li><code>run_to</code> の後は、目標以外の距離を読む前に <code>settled(v)</code> を確認する。未確定セルは到達不能と区別できず、距離や経路の取得は例外になる。</li>
+<li><code>run</code> が全探索を終えた後は、到達不能・距離上限外の距離は <code>-1</code>。0費用の辺は上限に達しても探索する。</li>
+<li>壁セルを始点に指定しても距離0で登録される。開始可能かの確認が必要なら <code>moves.blocked(start)</code> を使う。</li>
+<li>盤面・通行条件・費用の形状を揃え、探索中は変更しない。<code>enter_cost</code> が借りる費用盤面は、探索が終わるまで保持する。</li>
+</ul>
+<p>探索器は作業領域を再利用できるので、反復する場合も同じ <code>search</code> でよい。各呼び出しで前回の結果を置き換える。</p>
+<h2 id="操作ごとの計算量">操作ごとの計算量</h2>
+<p>全セル数を <code>N = H × W</code>、始点入力数を <code>K</code>、今回距離候補に登録したセル数を <code>R</code>、復元する経路のセル数を <code>L</code> とする。<code>R</code> は未確定の候補も含み、<code>settled_count()</code> とは異なる。通行判定・費用計算がO(1)の4近傍での値。</p>
+<div class="table"><table>
+<tr><th>操作</th><th>時間</th><th>メモリ</th></tr>
+<tr><td><code>GridMoves4</code>・<code>GridSearch</code> の構築、探索器の <code>reset</code></td><td>O(N)</td><td>保持領域O(N)</td></tr>
+<tr><td><code>GridMoves4::from_strings</code></td><td>O(H + N)</td><td>盤面と作業用にO(N)</td></tr>
+<tr><td><code>set_blocked</code>・<code>set_wall</code>・<code>set_directed_wall</code></td><td>1回O(1)</td><td>追加O(1)</td></tr>
+<tr><td><code>blocked</code>・<code>moves(from, to)</code></td><td>1回O(1)</td><td>追加O(1)</td></tr>
+<tr><td>BFS・0/1 BFSの <code>run</code> / <code>run_to</code></td><td>O(K + R + 1)</td><td>基本領域O(N)に加え、キューO(R)</td></tr>
+<tr><td>Dijkstraの <code>run</code> / <code>run_to</code>・<code>dijkstra_from</code></td><td>O(K + (R + 1) log(R + 2))</td><td>基本領域O(N)に加え、ヒープO(R)</td></tr>
+<tr><td><code>distance</code>・<code>parent</code>・<code>root</code>・<code>settled</code>・<code>settled_count</code></td><td>1回O(1)</td><td>追加O(1)</td></tr>
+<tr><td><code>path_to</code>・<code>cell_path_to</code>・<code>directions_to</code></td><td>O(L + 1)</td><td>戻り値・作業用にO(L)</td></tr>
+</table></div>
+<ul>
+<li><strong>全体を探索すると <code>R ≤ N</code></strong>。単一始点ならBFS・0/1 BFSはO(N)、DijkstraはO(N log(N + 1))。<code>run_to</code> や距離上限は探索範囲を減らせるが、最悪の計算量は同じ。</li>
+<li><strong>反復時は探索器を再利用する</strong>。通常は全セルの初期化が不要だが、初回・容量不足時はキューなどを確保し直す。約2^31回に1回の世代番号の周回ではO(N)の初期化が入る。確保した容量は次回も保持する。</li>
+<li><strong>複数始点をまとめて1回探索する</strong>。始点ごとの探索をK回実行するわけではない。<code>vector&lt;Cell&gt;</code> は毎回O(K)時間・一時領域でID列に変換するため、繰り返すなら <code>vector&lt;int&gt;</code> を使える。</li>
+<li><strong>乱択は定数倍の処理を増やす</strong>。4近傍の <code>tie_seed</code> は上の計算量を変えないが、ハッシュ計算や最大4辺の並べ替えが加わる。費用ノイズも1辺あたりO(1)を追加する。</li>
+</ul>
+<p><code>enter_cost</code> の作成・数値の取得はO(1)。<code>reverse_edges</code> の作成費用は渡す関数のコピー／move次第で、<code>reverse_edges(moves)</code> はO(N)のコピーになる。<code>reverse_edges(std::ref(moves))</code> ならO(1)で借用する。壁や費用の変更後は、必要に応じて探索をやり直す。</p>
+<p>始点ごとの初期費用、一方通行、逆向き探索、全API・例外・計算量は <a href="#template/description/reference/grid_path">詳細仕様</a> を参照。向きや時刻も状態に含める場合は <a href="#template/description/shortest_path">ShortestPath</a> を使う。</p>
+</article><aside><nav><a href="#template/description/grid_path" aria-current="page">使い方</a><a href="#template/description/reference/grid_path">API 仕様</a><a href="#template/examples/grid_path_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/reference/grid_path">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>盤面の経路探索：詳細仕様</h1>
+<p>使い始めるときは <a href="#template/description/grid_path">盤面探索のガイド</a> を参照。このページはAPI・例外・計算量などの詳細をまとめる。</p>
+<p><strong><code>ahc_grid.hpp</code> を1ファイル取り込み、設定引数で探索を切り替える。</strong> C++17・標準ライブラリのみ。盤面操作・集計・状態を増やした探索も同じファイルに含む。</p>
+<h2 id="まず使う">まず使う</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+
+<span class="keyword">auto</span> moves = <span class="type">ahc::GridMoves4</span>::from_strings({<span class="literal">"....."</span>, <span class="literal">"..#.."</span>, <span class="literal">"....."</span>});
+<span class="type">ahc::GridSearch</span>&lt;<span class="keyword">double</span>&gt; search(moves.shape());
+<span class="type">ahc::GridSearchOptions</span>&lt;<span class="keyword">double</span>&gt; options; <span class="comment">// 既定は BFS。</span>
+<span class="keyword">const</span> <span class="type">ahc::Cell</span> start{0, 0}, goal{0, 4};
+
+search.run_to(start, goal, moves, options);
+<span class="keyword">auto</span> distance = search.distance(goal);   <span class="comment">// 4。到達不能なら -1。</span>
+<span class="keyword">auto</span> route = search.directions_to(goal); <span class="comment">// "RRRR"。</span>
+<span class="keyword">auto</span> cells = search.cell_path_to(goal);  <span class="comment">// 始点・終点を含む座標列。</span></code></pre></div>
+<p><code>run_to</code> は目標の最短距離が確定すると止まる。全セルを調べるなら <code>search.run(start, moves, options)</code>。到達不能な目標の経路は空。始点と目標が同じなら距離0・座標列1要素・方向列は空になる。</p>
+<p><code>double</code> なら小数費用やノイズも同じ探索器で扱える。大きい整数費用を厳密に扱うときは <code>GridSearch&lt;&gt;</code> と <code>GridSearchOptions&lt;&gt;</code> を使う。既定の距離型は <code>int64_t</code> で、整数型では費用ノイズは使わない。</p>
+<p>座標は <code>ahc::Cell{row, col}</code>、セルIDは <code>row * width + col</code>。裸の <code>{0, 1}</code> は「ID 0と1の2始点」なので、座標には必ず <code>Cell</code> を付ける。</p>
+<h2 id="引数でパターンを切り替える">引数でパターンを切り替える</h2>
+<p>呼び方は共通で、<strong>始点・目標・通行条件・設定・費用</strong>の順に渡す。費用を省略すると各辺1になる。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="comment">// 通常の BFS。</span>
+options.algorithm = <span class="type">ahc::SearchAlgorithm</span>::Bfs;
+search.run_to(start, goal, moves, options);
+
+<span class="comment">// 0/1 BFS：移動数によらず通過料の合計を最小化。</span>
+<span class="type">ahc::Grid</span>&lt;<span class="keyword">int</span>&gt; toll(moves.shape(), 0);
+toll(0, 2) = 1;
+options.algorithm = <span class="type">ahc::SearchAlgorithm</span>::ZeroOneBfs;
+search.run_to(start, goal, moves, options, <span class="type">ahc::enter_cost</span>(toll)); <span class="comment">// 費用0。</span>
+
+<span class="comment">// Dijkstra：一般の非負費用。</span>
+<span class="type">ahc::Grid</span>&lt;<span class="keyword">int</span>&gt; costs(moves.shape(), 1);
+costs(0, 2) = 9;
+options.algorithm = <span class="type">ahc::SearchAlgorithm</span>::Dijkstra;
+search.run_to(start, goal, moves, options, <span class="type">ahc::enter_cost</span>(costs)); <span class="comment">// 費用8。</span>
+
+<span class="comment">// Dijkstra + 固定ノイズ：費用へ各辺0〜0.2を加算。</span>
+options.noise = <span class="type">ahc::NoiseOptions</span>{0.2, 42}; <span class="comment">// 幅、seed。</span>
+search.run_to(start, goal, moves, options, <span class="type">ahc::enter_cost</span>(costs));
+options.noise.reset(); <span class="comment">// 通常の費用へ戻す。</span></code></pre></div>
+<p><code>enter_cost(costs)</code> は到着マスの費用を返す。始点マスの費用は含めない。辺ごとの費用なら <code>[](int from, int to) { return ...; }</code> を渡す。通行条件と費用は別々で、通れない辺に大きな費用を置く必要はない。</p>
+<div class="table"><table>
+<tr><th>設定</th><th>意味・前提</th></tr>
+<tr><td><code>algorithm = SearchAlgorithm::Bfs</code></td><td>各辺の費用は厳密に1。費用関数を渡した場合も検査する</td></tr>
+<tr><td><code>algorithm = SearchAlgorithm::ZeroOneBfs</code></td><td>各辺の費用は厳密に0か1</td></tr>
+<tr><td><code>algorithm = SearchAlgorithm::Dijkstra</code></td><td>各辺の費用は有限の非負値</td></tr>
+<tr><td><code>noise = NoiseOptions{幅, seed, 対称=false}</code></td><td>費用に固定ノイズを加える。Dijkstraと浮動小数の距離型が必要</td></tr>
+<tr><td><code>tie_seed = seed</code></td><td>最短距離を保ち、同点の経路を選ぶ順序を変える</td></tr>
+<tr><td><code>max_distance = 上限</code></td><td>上限以下だけ調べる。目標指定と併用可能</td></tr>
+<tr><td><code>goal = セルID</code></td><td><code>run</code> でも目標到達で止める。<code>run_to</code> の目標が優先</td></tr>
+</table></div>
+<p>設定の型は <code>GridSearchOptions&lt;Cost&gt;</code> または <code>GridSearch&lt;Cost&gt;::RunOptions</code>。設定を再利用する場合は前回の値も残るので、不要になった <code>noise</code>・<code>tie_seed</code>・<code>max_distance</code>・<code>goal</code> は <code>.reset()</code> で解除する。</p>
+<p>0/1以外の費用を0/1 BFSへ渡すなど、算法と費用が合わないと例外になる。検査は探索で調べる辺が対象で、未訪問の辺まで事前走査しない。整数型への小数費用や距離の桁あふれも拒否する。浮動小数は指定した型で加算・比較し、EPSは設けない。<code>double</code> は大きな整数を丸める場合がある。</p>
+<h2 id="ランダムな経路を作る">ランダムな経路を作る</h2>
+<p><strong>最短距離を変えたくない場合</strong>は <code>tie_seed</code> を使う。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="type">ahc::GridSearchOptions</span>&lt;<span class="keyword">double</span>&gt; random_ties;
+random_ties.tie_seed = 42;
+search.run_to(start, goal, moves, random_ties);
+<span class="comment">// algorithm を変えれば、0/1 BFS・Dijkstraでも使える。</span></code></pre></div>
+<p><strong>多少遠回りしても別の候補が欲しい場合</strong>は上の <code>noise</code> を使う。<code>NoiseOptions{0.2, 42, true}</code> とすると両方向に同じノイズを付けるが、元の費用を対称にするわけではない。</p>
+<p>同じseed・入力なら再現できる。探索中の辺ノイズは固定し、候補を作り直すときにseedを変える。seedを変えても必ず違う経路になるわけではなく、経路の一様サンプリングでもない。ノイズ付きの距離は元の費用とは別なので、元の評価が必要なら復元した経路から計算する。ノイズ幅を0にしても <code>noise</code> を設定している間はDijkstra・浮動小数型の制約がある。</p>
+<p>自作の探索へ固定ノイズだけを組み込みたい場合は、同じヘッダ内の <code>EdgeNoise</code> / <code>with_edge_noise</code> を使える。<a href="#template/description/search_noise">詳しい仕様</a> を参照。</p>
+<h2 id="壁複数始点逆向き探索">壁・複数始点・逆向き探索</h2>
+<p><code>GridMoves4</code> は通れないセルと辺の壁を持つ。毎回の探索では参照で渡され、盤面をコピーしない。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code>moves.set_blocked(<span class="type">ahc::Cell</span>{1, 1});              <span class="comment">// 通れないセル。</span>
+moves.set_wall(<span class="type">ahc::Cell</span>{0, 1}, <span class="type">ahc::Dir4</span>::Right); <span class="comment">// 両向きの壁。</span>
+moves.set_directed_wall(<span class="type">ahc::Cell</span>{2, 1}, <span class="type">ahc::Dir4</span>::Right); <span class="comment">// 右向きだけ禁止。</span>
+moves.set_wall(<span class="type">ahc::Cell</span>{0, 1}, <span class="type">ahc::Dir4</span>::Right, <span class="keyword">false</span>); <span class="comment">// 壁を消す。</span>
+
+search.run(std::vector&lt;<span class="type">ahc::Cell</span>&gt;{{0, 0}, {2, 4}}, moves);
+<span class="keyword">int</span> nearest = search.root(<span class="type">ahc::Cell</span>{0, 3}); <span class="comment">// 選ばれた始点のID。</span>
+
+<span class="keyword">const</span> <span class="keyword">auto</span>&amp; shape = moves.shape();
+search.dijkstra_from({{shape.id(0, 0), 10}, {shape.id(2, 4), 0}},
+                     moves, <span class="type">ahc::enter_cost</span>(costs));
+<span class="comment">// 各始点の「開始費用＋移動費用」が最小になる経路。</span>
+
+<span class="type">ahc::GridSearchOptions</span>&lt;<span class="keyword">double</span>&gt; reverse_options;
+reverse_options.algorithm = <span class="type">ahc::SearchAlgorithm</span>::Dijkstra;
+search.run(goal, <span class="type">ahc::reverse_edges</span>(moves), reverse_options,
+           <span class="type">ahc::reverse_edges</span>(<span class="type">ahc::enter_cost</span>(costs)));
+<span class="comment">// 各セルから goal へ向かう費用。通行条件と費用を両方反転する。</span></code></pre></div>
+<p>逆向き探索の <code>path_to(v)</code> は <code>goal → v</code> の列なので、元の向きで使うなら列を反転する。到着マス費用は一般に有向であり、壁が対称でも費用の反転は必要。</p>
+<p>Vは全セル数、Hは行数。数値のコピー・取得はO(1)とする。</p>
+<div class="table"><table>
+<tr><th>補助API</th><th>契約</th><th>時間</th></tr>
+<tr><td><code>GridMoves4(shape)</code> / <code>from_strings(rows, wall='#')</code></td><td>初めは全セル・全辺を通行可能にする／文字からセル壁を作る</td><td>O(V)／O(H + V)。保持・作業領域O(V)</td></tr>
+<tr><td><code>shape()</code> / <code>blocked(idまたはCell)</code></td><td>形状／セル自体が禁止されているか</td><td>O(1)</td></tr>
+<tr><td><code>set_blocked(idまたはCell, value=true)</code></td><td>セルの通行禁止を設定・解除。辺の壁は保持する</td><td>O(1)</td></tr>
+<tr><td><code>set_wall(..., direction, present=true)</code></td><td>その辺の両向きを設定・解除</td><td>O(1)</td></tr>
+<tr><td><code>set_directed_wall(..., direction, present=true)</code></td><td>指定向きだけ設定・解除</td><td>O(1)</td></tr>
+<tr><td><code>moves(from, to)</code></td><td>両端が通れる隣接セルで、指定向きに壁がなければtrue</td><td>O(1)</td></tr>
+<tr><td><code>enter_cost(grid)</code></td><td>Gridを借用し、到着セルの値を返す。一時Gridは受け付けない</td><td>作成・呼出しともO(1)、追加領域O(1)</td></tr>
+<tr><td><code>reverse_edges(function)</code></td><td>関数を値で保持し、引数のfrom/toを逆に呼ぶ</td><td>作成は関数のコピー／move、呼出しは元の関数の費用 + O(1)</td></tr>
+</table></div>
+<p>壁の照会・更新の追加領域はO(1)。<code>reverse_edges</code> の追加領域は保持する関数次第で、<code>GridMoves4</code> をコピーすればO(V)、<code>std::ref</code> で借用すればO(1)。</p>
+<p>セルID・座標の範囲外は <code>out_of_range</code>。盤外へ向かう壁も変更前に拒否する。無効な方向値は <code>invalid_argument</code>。<code>moves(from,to)</code> は範囲内の非隣接セルならfalse。<code>GridMoves4</code> はコピーが独立し、move後の元は空になる。<code>shape()</code> の参照は所有物に属するので、代入・move・swap後は取り直す。</p>
+<h2 id="距離上限と結果の読み方">距離上限と結果の読み方</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="type">ahc::GridSearchOptions</span>&lt;<span class="keyword">double</span>&gt; nearby;
+nearby.algorithm = <span class="type">ahc::SearchAlgorithm</span>::Dijkstra;
+nearby.max_distance = 10;
+search.run(start, moves, nearby, <span class="type">ahc::enter_cost</span>(costs));
+<span class="comment">// 距離10以下の全セルが確定する。開始費用があればそれも上限に含む。</span></code></pre></div>
+<p>全探索と、目標到達で止めた探索を次のように区別する。</p>
+<div class="table"><table>
+<tr><th>結果API</th><th>意味</th></tr>
+<tr><td><code>ready()</code></td><td>正常に終わった結果がある。目標到達による終了も含む</td></tr>
+<tr><td><code>exhausted()</code></td><td>指定した距離上限の範囲を探索し尽くした。目標到達で止めた場合はfalse</td></tr>
+<tr><td><code>settled(v)</code> / <code>reached(v)</code></td><td>そのセルの最短距離が確定した</td></tr>
+<tr><td><code>distance(v)</code> / <code>parent(v)</code> / <code>root(v)</code></td><td>距離／親ID／始点ID。到達不能・上限外はそれぞれ <code>-1</code></td></tr>
+<tr><td><code>path_to(v)</code> / <code>cell_path_to(v)</code> / <code>directions_to(v)</code></td><td>ID列／座標列／URDL方向列を値で返す</td></tr>
+<tr><td><code>settled_count()</code></td><td>確定したセル数</td></tr>
+</table></div>
+<p>引数 <code>v</code> はIDと <code>Cell</code> の両方に対応する。選ばれた経路の出発点の親は <code>-1</code>。<code>dijkstra_from</code> では指定した始点も、別の始点から安く到達できれば経路の途中になる。</p>
+<p><strong>目標到達で打ち切った場合、未確定セルの距離・親・始点・経路は取得できない。</strong> <code>settled(v)</code> がfalseでも到達不能とは限らないため、取得すると <code>logic_error</code> にする。指定した目標自体は、到達できたなら確定済み、到達できなければ探索を尽くして <code>-1</code> を返せる。</p>
+<h2 id="呼び出しと費用のまとめ">呼び出しと費用のまとめ</h2>
+<p><code>GridSearch&lt;Cost&gt;</code> は <code>GridShape</code> または <code>(height, width)</code> で構築する。始点は <code>int</code>、<code>Cell</code>、<code>vector&lt;int&gt;</code>、<code>vector&lt;Cell&gt;</code>、<code>initializer_list&lt;int&gt;</code> に対応する。重複始点は統合し、空の始点列は到達数0で正常終了する。<code>dijkstra_from</code> は <code>vector&lt;SearchStart&lt;Cost&gt;&gt;</code> を受け取り、各要素は <code>{vertex, cost}</code>。同じ頂点の開始費用は最小値を採る。</p>
+<p>統一した入口は次の2つ。<code>sources</code> は上記のどの始点型でもよく、目標はIDと <code>Cell</code> の両方に対応する。</p>
+<div class="code"><div><span>text</span><button type="button" class="copy">コピー</button></div><pre><code>search.run(sources, can_step, options = {}, edge_cost = 単位費用);
+search.run_to(sources, goal, can_step, options = {}, edge_cost = 単位費用);</code></pre></div>
+<p>上は引数順を示す記法で、実際には必要な末尾引数を省略して呼ぶ。複数始点も同じ <code>run</code> / <code>run_to</code> で扱う。始点別の開始費用には <code>dijkstra_from(starts, can_step, edge_cost, options={})</code> を使う。この専用メソッドの設定は従来の <code>SearchOptions&lt;Cost&gt;</code> で、ノイズが必要なら <code>with_edge_noise</code> を費用関数へ適用する。</p>
+<p>既存の <code>bfs(sources, can_step, options={})</code>、<code>zero_one_bfs / dijkstra(sources, can_step, edge_cost, options={})</code> と各 <code>_to</code> も引き続き利用できる。こちらの設定は <code>SearchOptions&lt;Cost&gt;</code> または <code>GridSearch&lt;Cost&gt;::Options</code>。統一入口の <code>RunOptions</code> と区別する。</p>
+<p>盤面・通行条件・費用の<strong>形状を一致させる</strong>。探索中はそれらを変更しない。始点は壁の判定を通さず登録するので、壁セルを始点にしたくなければ事前に確認する。独自の通行条件 <code>bool(int,int)</code> も渡せる。盤内4近傍への条件を呼び出す回数や、費用の検査がグラフ全体に及ぶことは保証しない。</p>
+<p>作業領域は所有・再利用する。コピーは独立し、<code>reset(shape)</code> は結果を消して領域を作り直す。move後の元は空・結果なし。<code>swap</code> で形状と結果をまとめて交換できる。始点・目標・上限の不正や、未知の算法・不正なノイズ幅・非対応のノイズ設定は探索前に拒否し、旧結果を保持する。探索中の費用不正・callback例外などでは結果を無効化する。<a href="#template/description/reference/shortest_path@失敗時の状態と数値">例外と数値の詳細</a> を参照。</p>
+<p><code>run</code> / <code>run_to</code> は探索開始時に算法を選び、各算法の探索器へ渡す。辺ごとに算法を分岐する構成ではない。ノイズを選ぶと固定ハッシュと費用加算、BFSへ費用関数を渡すと単位費用の検査が加わる。</p>
+<p>全セル数をV、始点入力数をK、今回候補に登録した相異なるセル数をRとする。Rは未確定の候補も含み、<code>settled_count()</code> とは異なる。通常の再探索開始はO(1)で、4近傍のBFS・0/1 BFSはO(K+R+1)、DijkstraはO(K+(R+1) log(R+2))。実際に確定したセルから各4方向だけを調べるため、近場で打ち切る探索ではV全体を毎回処理しない。各callbackの費用は別に加える。</p>
+<p>構築・<code>reset</code> はO(V)。探索結果は32bitの世代印で区別し、約2^31回に1回の世代周回時だけ印配列をO(V)で消去する。保持領域はO(V)で、従来の8bit確定フラグから3Vバイト増える。前回触れたセルでも、今回到達していなければ古い距離・経路は返さない。</p>
+<p>同点乱択を有効にするとBFS・0/1では最大4辺を並べ替える。各候補のハッシュ計算は1回にし、挿入ソートを使う。行先が確定済みの辺はID・費用を検査した後に除く。Dijkstraではヒープの同点比較が加わる。<code>GridMoves4</code> の通行判定は両端を座標へ変換せず、ID差で上下を判定し、左右だけ行またぎを確認する。範囲外・非隣接セル・幅1の盤面に対する契約は変えない。</p>
+<p>最初の探索や必要容量の増加時は確保が発生し、その後の探索で容量を再利用する。<code>vector&lt;Cell&gt;</code> の始点は毎回ID列へ変換・確保し、別途O(K)の一時領域を使うので、反復が多ければID列を用意する。経路復元は長さLに対してO(L)の時間・追加領域。任意グラフの走査辺数を含む計算量と作業配列の内訳は <a href="#template/description/reference/shortest_path@計算量と確保">探索本体の仕様</a> を参照。</p>
+<p><code>enter_cost</code> のGridは関数より長く生存させる。<code>reverse_edges</code> に大きな <code>GridMoves4</code> を渡すと1回コピーするため、必要なら <code>std::ref(moves)</code> を渡して借用する。状態展開・8近傍・周期境界は <a href="#template/description/reference/shortest_path@状態を増やす">ShortestPathの利用例</a> を組み合わせる。動的な費用変更後の差分再探索は行わない。</p>
+<h2 id="動く例">動く例</h2>
+<p>通常BFSで費用を省略した <code>run</code> は、個別の <code>bfs</code> と同じ処理を使う。費用関数を渡した場合は、各通行可能辺の費用が厳密に1かを引き続き検査する。</p>
+<p>通行条件が同じ形状の <code>GridMoves4</code> なら、既知の4方向を直接展開してセル壁・辺壁を調べる。辺ごとのID・隣接・方向の再判定を省くが、近傍順と経路の選び方は変えない。任意callback、派生型、異なる形状の通行条件は従来の判定を使う。利用者が呼出し方を切り替える必要はない。</p>
+<p><a href="#template/examples/grid_unified_minimal">設定を切り替える例</a> が最初の入口。単一ヘッダだけでビルドできる。既存の <a href="#template/examples/grid_path_minimal">個別メソッドの例</a> と <a href="#template/examples/grid_state_minimal">向き・時刻を含む例</a> も外部入力不要。</p>
+<div class="code"><div><span>sh</span><button type="button" class="copy">コピー</button></div><pre><code>python3 template/build.py examples
+g++ -std=c++17 -O2 -Itemplate/single_include template/examples/grid_unified_minimal.cpp -o /tmp/grid_unified_minimal</code></pre></div>
+</article><aside><nav><a href="#template/description/grid_path">使い方</a><a href="#template/description/reference/grid_path" aria-current="page">API 仕様</a><a href="#template/examples/grid_path_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/examples/grid_path_minimal">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>grid_path_minimal.cpp</h1>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"grid_path.hpp"</span>
+<span class="keyword">#include</span> <span class="literal">"search_noise.hpp"</span>
+
+<span class="keyword">#include</span> &lt;iostream&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">auto</span> moves = <span class="type">ahc::GridMoves4</span>::from_strings({<span class="literal">"....."</span>, <span class="literal">"..#.."</span>, <span class="literal">"....."</span>});
+    <span class="keyword">const</span> <span class="keyword">auto</span> shape = moves.shape();
+    <span class="keyword">const</span> <span class="type">ahc::Cell</span> start{0, 0}, goal{0, 4};
+    <span class="type">ahc::GridSearch</span>&lt;&gt; search(shape);
+
+    <span class="comment">// 移動回数が最小の経路。目標が確定したら探索を終える。</span>
+    search.bfs_to(start, goal, moves);
+    std::cout &lt;&lt; <span class="literal">"BFS: "</span> &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">' '</span> &lt;&lt; search.directions_to(goal) &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="comment">// 通過料が0か1。下の行を経由すれば通過料を避けられる。</span>
+    <span class="type">ahc::Grid</span>&lt;<span class="keyword">int</span>&gt; toll(shape, 0);
+    toll(0, 2) = 1;
+    search.zero_one_bfs_to(start, goal, moves, <span class="type">ahc::enter_cost</span>(toll));
+    std::cout &lt;&lt; <span class="literal">"0/1: "</span> &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="comment">// 到着マスの費用。始点自身の費用は含めない。</span>
+    <span class="type">ahc::Grid</span>&lt;<span class="keyword">int</span>&gt; cost(shape, 1);
+    cost(0, 2) = 9;
+    search.dijkstra_to(start, goal, moves, <span class="type">ahc::enter_cost</span>(cost));
+    std::cout &lt;&lt; <span class="literal">"Dijkstra: "</span> &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="comment">// 元の最短距離を変えず、同点の経路だけを変えたい場合。</span>
+    <span class="type">ahc::SearchOptions</span>&lt;&gt; options;
+    options.tie_seed = 42;
+    <span class="keyword">const</span> <span class="type">ahc::Cell</span> tie_goal{2, 4};
+    search.bfs_to(start, tie_goal, moves, options);
+    std::cout &lt;&lt; <span class="literal">"random shortest: "</span> &lt;&lt; search.distance(tie_goal) &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="comment">// 費用そのものを揺らす場合。辺ごとのノイズは探索中ずっと同じ。</span>
+    <span class="type">ahc::GridSearch</span>&lt;<span class="keyword">double</span>&gt; noisy(shape);
+    noisy.dijkstra_to(start, goal, moves, <span class="type">ahc::with_edge_noise</span>(<span class="type">ahc::enter_cost</span>(cost), 0.2, 42));
+    std::cout &lt;&lt; <span class="literal">"noisy path: "</span> &lt;&lt; noisy.directions_to(goal) &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="comment">// 半径2以内だけを探索。複数の始点も同じインターフェースで渡せる。</span>
+    options = {};
+    options.max_distance = 2;
+    search.bfs(std::vector&lt;<span class="type">ahc::Cell</span>&gt;{{0, 0}, {2, 4}}, moves, options);
+    std::cout &lt;&lt; <span class="literal">"within radius: "</span> &lt;&lt; search.settled_count() &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="comment">// 接続開始地点ごとに異なる初期費用を持つ多始点探索。</span>
+    search.dijkstra_from({{shape.id(start), 10}, {shape.id(2, 4), 0}},
+                          moves, <span class="type">ahc::enter_cost</span>(cost));
+    std::cout &lt;&lt; <span class="literal">"initial costs: "</span> &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">'\n'</span>;
+}</code></pre></div>
+</article><aside><nav><a href="#template/description/grid_path">使い方</a><a href="#template/description/reference/grid_path">API 仕様</a><a href="#template/examples/grid_path_minimal" aria-current="page">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/grid">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>盤面を持つ・近くのマスを調べる</h1>
+<p><code>Grid&lt;T&gt;</code> は値を持つ盤面、<code>GridShape</code> は座標と近傍だけを扱います。座標は0始まりの <code>(行, 列)</code> です。</p>
+<p>使うのは、<strong>1マスを変更した後に隣接マスだけ再評価する</strong>、<strong>駒を1歩動かす</strong>、<strong>壁までの見通しを調べる</strong>といった場面です。すでに盤面の配列があるなら、<code>GridShape</code> だけ追加して座標変換と近傍列挙を使えます。</p>
+<h2 id="まず使う">まず使う</h2>
+<p>文字盤面を作り、<code>(1,1)</code> に隣接する壁以外のマスを <code>*</code> にします。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+<span class="keyword">#include</span> &lt;iostream&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">auto</span> board = <span class="type">ahc::from_strings</span>({<span class="literal">"..#"</span>, <span class="literal">"..."</span>});
+    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; shape = board.shape();
+    <span class="keyword">int</span> center = shape.id(1, 1);
+
+    <span class="keyword">for</span> (<span class="keyword">int</span> next : shape.neighbors4(center)) {
+        <span class="keyword">if</span> (board[next] != <span class="literal">'#'</span>) board[next] = <span class="literal">'*'</span>;
+    }
+    <span class="keyword">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; row : <span class="type">ahc::to_strings</span>(board)) {
+        std::cout &lt;&lt; row &lt;&lt; <span class="literal">'\n'</span>;
+    }
+    <span class="comment">// 出力: .*#</span>
+    <span class="comment">//       *.*</span>
+}</code></pre></div>
+<p>4近傍は <strong>上・右・下・左</strong> の順で、盤外は自動で除かれます。壁の判定は自分で書きます。</p>
+<h2 id="値を読む書く">値を読む・書く</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="type">ahc::Grid</span>&lt;<span class="keyword">int</span>&gt; cost(3, 4, 1);  <span class="comment">// 3行4列、初期値1</span>
+cost(1, 2) = 7;               <span class="comment">// 行・列でアクセス</span>
+<span class="keyword">int</span> id = cost.shape().id(1, 2);
+<span class="keyword">int</span> value = cost[id];         <span class="comment">// 同じマスをIDで読む。7</span>
+<span class="keyword">auto</span> pos = cost.shape().coord(id);  <span class="comment">// pos.row == 1, pos.col == 2</span>
+cost.fill(0);                 <span class="comment">// 全マスを0にする</span></code></pre></div>
+<p>IDは <code>row * width + col</code> です。<code>board[id]</code>・<code>board(row,col)</code> は有効な位置を渡す前提です。範囲を検査したい場合は <code>board.at(...)</code> を使います。</p>
+<p>すでに配列を持っているなら <code>ahc::GridShape shape(H, W);</code> だけ使えます。値のコピーや新しい盤面の確保は不要です。</p>
+<h2 id="近傍以外も調べる">近傍以外も調べる</h2>
+<ul>
+<li><strong>斜めを含む8近傍</strong>：<code>shape.neighbors8(id)</code>。</li>
+<li><strong>1歩進む</strong>：<code>shape.step(id, ahc::Dir4::Right)</code>。盤外なら空の <code>std::optional</code>。</li>
+<li><strong>端から反対側へ回る</strong>：<code>shape.wrapped_step(id, direction)</code>。</li>
+<li><strong>座標が盤内か</strong>：<code>shape.contains(row, col)</code>。IDなら <code>contains_id(id)</code>。</li>
+<li><strong>障害物を無視した距離</strong>：<code>ahc::manhattan(a, b)</code>。<code>a</code>・<code>b</code> は <code>ahc::Cell{row,col}</code>。</li>
+</ul>
+<p>一直線に進み、壁を見つけたら止める例です。始点自身は処理しません。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code>shape.for_each_ray(center, <span class="type">ahc::Dir4</span>::Right, [&amp;](<span class="keyword">int</span> next) {
+    <span class="keyword">if</span> (board[next] == <span class="literal">'#'</span>) <span class="keyword">return</span> <span class="keyword">false</span>;  <span class="comment">// このマスで停止</span>
+    board[next] = <span class="literal">'*'</span>;
+    <span class="keyword">return</span> <span class="keyword">true</span>;
+});</code></pre></div>
+<p>方向には <code>Up</code>・<code>Right</code>・<code>Down</code>・<code>Left</code> があり、<code>ahc::opposite(d)</code> で逆向きを得られます。</p>
+<h2 id="操作ごとの計算量">操作ごとの計算量</h2>
+<p><code>N = H × W</code>、<code>R</code> は直線走査で実際に調べるセル数です。要素1個のコピー・代入とコールバック1回を <code>O(1)</code> とします。「追加メモリ」は戻り値を含み、既存の盤面は含みません。</p>
+<div class="table"><table>
+<tr><th>操作・API</th><th>使う場面</th><th>時間</th><th>追加メモリ</th></tr>
+<tr><td><code>GridShape(H, W)</code></td><td>値の配列を持たず、座標・近傍だけ扱う</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td><code>id</code>・<code>coord</code>・<code>contains</code>・<code>contains_id</code></td><td>座標とIDの変換、盤外判定</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td><code>neighbors4/8</code>・<code>for_each_neighbor4</code></td><td>変更マスの周囲を再評価する</td><td>O(1)：最大4/8セル</td><td>O(1)、動的確保なし</td></tr>
+<tr><td><code>step</code>・<code>wrap</code>・<code>wrapped_step</code></td><td>1歩移動、端をまたぐ移動</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td><code>for_each_ray</code></td><td>壁や盤端までの見通し・直進</td><td>O(R + 1)</td><td>O(1)</td></tr>
+<tr><td><code>manhattan</code>・<code>chebyshev</code>、方向変換の各関数</td><td>障害物を無視した距離、旋回、方向文字の変換</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td><code>Grid&lt;T&gt;(H, W, value)</code>・盤面のコピー</td><td>盤面を作る、独立した候補状態を持つ</td><td>O(N)</td><td>O(N)</td></tr>
+<tr><td><code>grid[id]</code>・<code>grid(r,c)</code>・<code>at</code></td><td>1セルを読む・書く</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td><code>shape</code>・寸法照会・<code>data</code>・<code>begin/end</code></td><td>形状や内部配列を参照する</td><td>O(1)</td><td>O(1)、コピーなし</td></tr>
+<tr><td><code>fill(value)</code></td><td>全セルを同じ値にする</td><td>O(N)</td><td>O(1)</td></tr>
+<tr><td><code>reset(H, W, value)</code></td><td>新しい寸法・値の盤面に置き換える</td><td>O(N) + 旧要素の破棄</td><td>O(N)、新たに確保</td></tr>
+<tr><td>ムーブ構築・<code>swap</code></td><td>配列の所有権を移す・交換する</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td><code>from_strings</code> / <code>to_strings</code></td><td>文字盤面の入力・出力に変換する</td><td>O(H + N)</td><td>それぞれ O(N) / O(H + N)</td></tr>
+</table></div>
+<p>コピー代入・ムーブ代入では、代入先の旧要素を破棄する費用もかかります。自作セル型の破棄が1個 <code>O(1)</code> なら旧セル数に比例し、<code>int</code>・<code>char</code> のような型は個別の破棄処理が不要です。空盤面の <code>O(N)</code> 操作にも定数の処理は残り、文字列変換は幅0でも行数分を処理します。</p>
+<h2 id="使うときの注意">使うときの注意</h2>
+<ul>
+<li><code>neighbors4/8</code> は盤内の位置を返すだけです。セルの壁・辺の壁・8近傍の角抜け禁止は判定しません。</li>
+<li><code>Grid&lt;bool&gt;</code> は使えません。フラグの盤面には <code>Grid&lt;std::uint8_t&gt;</code> を使います。</li>
+<li>探索の候補ごとに盤面をコピーすると毎回 <code>O(N)</code> です。局所変更で済む場合は変更セルだけを保存し、棄却時に戻します。</li>
+<li>空盤面には有効なIDがありません。周期境界の操作も空盤面には使えません。</li>
+<li>近傍列挙は動的確保なしです。大量に繰り返す場合は、同じ順序で処理する <code>for_each_neighbor4(id, callback)</code> も使えます。</li>
+</ul>
+<h2 id="次に使うもの">次に使うもの</h2>
+<p>回転・切出し・矩形和は <a href="#template/description/grid_ops">盤面操作と集計</a>、壁や費用付きの経路探索は <a href="#template/description/grid_path">GridSearch</a> を使います。</p>
+<p>全API、境界条件、例外、参照の寿命は <a href="#template/description/reference/grid">詳細仕様</a> を参照。</p>
+</article><aside><nav><a href="#template/description/grid" aria-current="page">使い方</a><a href="#template/description/reference/grid">API 仕様</a><a href="#template/examples/grid_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/reference/grid">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>グリッドの基本操作：詳細仕様</h1>
+<p>使い始める場合は <a href="#template/description/grid">短いガイド</a> を参照。</p>
+<p><strong>実装済み：C++17、標準ライブラリのみ、ヘッダオンリー。</strong> <code>grid.hpp</code> を取り込む。座標だけを使う <code>GridShape</code> と、値を保持する <code>Grid&lt;T&gt;</code> を分けており、既存の配列を置き換えずに近傍操作だけ使える。</p>
+<p>盤面の変換・長方形集計は <a href="#template/description/grid_ops">grid_ops</a>、各種の最短路は <a href="#template/description/grid_path">grid_path</a>、軽量BFS・連結成分は <a href="#template/description/grid_search">grid_search</a> に分離した。いずれも問題固有の評価・合法性・入力形式を持たない。</p>
+<h2 id="まず使う">まず使う</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"grid.hpp"</span>
+
+<span class="keyword">auto</span> board = <span class="type">ahc::from_strings</span>({<span class="literal">"..#"</span>, <span class="literal">"..."</span>});
+<span class="keyword">const</span> <span class="keyword">auto</span>&amp; shape = board.shape();
+<span class="keyword">int</span> u = shape.id(1, 1);
+<span class="keyword">for</span> (<span class="keyword">int</span> v : shape.neighbors4(u)) { <span class="comment">// 上・右・下・左の順、盤外を除く</span>
+    <span class="keyword">if</span> (board[v] == <span class="literal">'#'</span>) continue;
+    <span class="keyword">auto</span> [row, col] = shape.coord(v);
+    board(row, col) = <span class="literal">'*'</span>;
+}</code></pre></div>
+<p><a href="#template/examples/grid_minimal">実行可能な最小例</a> は外部入力不要。</p>
+<div class="code"><div><span>sh</span><button type="button" class="copy">コピー</button></div><pre><code>g++ -std=c++17 -O2 -Itemplate/src template/examples/grid_minimal.cpp -o /tmp/grid_minimal
+/tmp/grid_minimal</code></pre></div>
+<div class="code"><div><span>text</span><button type="button" class="copy">コピー</button></div><pre><code>open neighbors: (0,1) (1,2) (1,0)
+visible to right: 2
+wrapped up: 2,0
+visits: 1</code></pre></div>
+<h2 id="座標方向">座標・方向</h2>
+<p>全APIは0始まりの <code>(row, col)</code>。座標・IDは32bitの <code>int</code> を前提とし、コンパイル時に確認する。上が行番号の減少、右が列番号の増加。IDは <code>row * width + col</code>。方向順は <strong>上→右→下→左</strong>。以前使っていた <code>DRUL</code> 等の配列と混ぜない。</p>
+<div class="table"><table>
+<tr><th>API（名前空間 <code>ahc</code>）</th><th>結果・契約</th></tr>
+<tr><td><code>Cell{row, col}</code></td><td><code>int</code> 2個。<code>==</code>, <code>!=</code>, 辞書順の <code>&lt;</code> が使用可能</td></tr>
+<tr><td><code>manhattan(a, b)</code> / <code>chebyshev(a, b)</code></td><td>マンハッタン／チェビシェフ距離。<code>int64_t</code> を返し、intの両端でも差を安全に計算</td></tr>
+<tr><td><code>Dir4::Up, Right, Down, Left</code></td><td>時計回りの列挙値0,1,2,3</td></tr>
+<tr><td><code>delta(d)</code></td><td>1歩分の <code>Cell</code>。例：上は <code>{-1,0}</code></td></tr>
+<tr><td><code>opposite(d)</code> / <code>turn_left(d)</code> / <code>turn_right(d)</code></td><td>反対／90度左／90度右の方向</td></tr>
+<tr><td><code>direction_char(d)</code></td><td><code>U</code>, <code>R</code>, <code>D</code>, <code>L</code></td></tr>
+<tr><td><code>parse_direction(c)</code></td><td><code>std::optional&lt;Dir4&gt;</code>。上記大文字以外は <code>nullopt</code></td></tr>
+</table></div>
+<p>無効な整数からキャストした方向は <code>invalid_argument</code>。距離は障害物を無視するため、通行可能な最短路とは区別する。これらの操作はO(1)、動的確保なし。</p>
+<h2 id="形状だけを使う">形状だけを使う</h2>
+<p><code>GridShape(height, width)</code> は値を持たず、既存の <code>vector</code>、配列、ビット集合と組み合わせられる。高さ・幅は非負、積は <code>INT_MAX</code> 以下。負数は <code>invalid_argument</code>、積の超過は <code>length_error</code>。0×N、N×0は形状を保持する空盤面で、有効IDはない。</p>
+<div class="table"><table>
+<tr><th>API</th><th>結果・範囲外の扱い</th></tr>
+<tr><td><code>height()</code>, <code>width()</code>, <code>size()</code>, <code>empty()</code></td><td>寸法・セル数（int）・空判定</td></tr>
+<tr><td><code>contains(Cell)</code> / <code>contains(row,col)</code> / <code>contains_id(id)</code></td><td>範囲内か。負数もfalse</td></tr>
+<tr><td><code>id(Cell)</code> / <code>id(row,col)</code> / <code>coord(id)</code></td><td>IDと座標の相互変換。盤外なら <code>out_of_range</code></td></tr>
+<tr><td><code>id_unchecked(...)</code> / <code>coord_unchecked(id)</code></td><td>有効な座標・IDを呼出側が保証。debug時assert</td></tr>
+<tr><td><code>neighbors4(id)</code></td><td><code>NeighborList&lt;4&gt;</code>。上・右・下・左の順で盤内だけ返す</td></tr>
+<tr><td><code>neighbors8(id)</code></td><td><code>NeighborList&lt;8&gt;</code>。上・右上・右・右下・下・左下・左・左上の順</td></tr>
+<tr><td><code>neighbors4_unchecked(id)</code> / <code>neighbors8_unchecked(id)</code></td><td>始点の有効性を呼出側が保証。返す近傍は盤内</td></tr>
+<tr><td><code>for_each_neighbor4(id,visit)</code> / <code>for_each_neighbor4_unchecked(id,visit)</code></td><td>4近傍を順に <code>visit(int)</code> へ渡す。結果配列を作らない。後者は始点の有効性を呼出側が保証</td></tr>
+<tr><td><code>step(id,d)</code></td><td>1歩進んだID。盤外への移動は <code>nullopt</code>。始点不正は例外</td></tr>
+<tr><td><code>wrap(Cell)</code></td><td>負数も正の剰余へ直して盤内へ写す。空盤面は <code>invalid_argument</code></td></tr>
+<tr><td><code>wrapped_step(id,d)</code></td><td>周期境界で1歩進む。幅や高さ1では自身へ戻ることがある</td></tr>
+<tr><td><code>for_each_ray(id,d,visit)</code></td><td>始点の次から盤端まで直進。<code>visit(int id)</code> がfalseを返したセルで終了</td></tr>
+</table></div>
+<p>checked版の近傍・直線走査は始点不正なら <code>out_of_range</code>。通常の近傍は周期境界を使わず、同じIDを重複して返さない。8近傍には障害物による「角抜け禁止」の判定を含まない。</p>
+<p><code>NeighborList&lt;N&gt;</code> は最大N個のIDを値として保持する。<code>begin/end/size/empty/operator[]</code> を持ち、動的確保なし。形状や別の列挙結果が変わっても内容は変わらない。反復子の寿命はそのリストまで。<code>operator[]</code> は範囲内を前提とする。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code>shape.for_each_ray(u, <span class="type">ahc::Dir4</span>::Right, [&amp;](<span class="keyword">int</span> v) {
+    <span class="keyword">if</span> (board[v] == <span class="literal">'#'</span>) <span class="keyword">return</span> <span class="keyword">false</span>; <span class="comment">// 壁を見つけたら停止</span>
+    board[v] = <span class="literal">'*'</span>;
+    <span class="keyword">return</span> <span class="keyword">true</span>;
+});</code></pre></div>
+<p>形状・近傍・1歩移動はO(1)、確保なし。直線走査は実際に訪問したセル数に比例し、追加メモリO(1)。callbackの費用は別で、例外や副作用はそのまま呼出側へ伝わる。</p>
+<p>近傍callbackの戻り値は使わず、途中停止は行わない。callback中は走査元の形状を変更・破棄せず、参照元Gridのresetも行わない。セル値だけの変更は可能。繰り返しが多い場合は <code>for_each_neighbor4</code> を比較候補にする。<code>neighbors4</code> の短いrange-forが常に手書きの4分岐と同じ速さになるとは限らない。</p>
+<h2 id="盤面の値を持つ">盤面の値を持つ</h2>
+<p><code>Grid&lt;T&gt;(height, width, value=T{})</code> / <code>Grid&lt;T&gt;(shape, value=T{})</code> は、連続した行優先配列を所有する。<code>Grid&lt;int&gt;</code>、<code>Grid&lt;char&gt;</code>、自作のセル型などが使える。<code>Grid&lt;bool&gt;</code> は非対応で、フラグには <code>Grid&lt;std::uint8_t&gt;</code> を使う。</p>
+<div class="table"><table>
+<tr><th>API</th><th>結果・変更・寿命</th></tr>
+<tr><td><code>shape()</code> / <code>height/width/size/empty/contains</code></td><td>形状の参照または照会。形状参照はGrid自身に属する</td></tr>
+<tr><td><code>grid[id]</code> / <code>grid[Cell{r,c}]</code> / <code>grid(r,c)</code></td><td>範囲検査を省く参照。const版あり。debug時assert</td></tr>
+<tr><td><code>at(id)</code> / <code>at(Cell)</code> / <code>at(r,c)</code></td><td>検査付き参照。盤外なら <code>out_of_range</code>、盤面不変</td></tr>
+<tr><td><code>data()</code> / <code>begin/end/cbegin/cend</code></td><td>連続領域へのポインタ・反復子。const版あり</td></tr>
+<tr><td><code>fill(value)</code></td><td>全要素を置換。要素代入が投げた場合は一部更新が残る</td></tr>
+<tr><td><code>reset(h,w,value=T{})</code></td><td>新規盤面に置換。寸法不正・確保失敗・要素コピー失敗時は元の盤面を保持</td></tr>
+<tr><td>コピー構築・コピー代入</td><td>独立した深いコピー。コピー代入の失敗時も代入先を保持</td></tr>
+<tr><td>ムーブ構築・ムーブ代入</td><td>内容を移し、移動元は0×0。自分へのムーブ代入は無変更</td></tr>
+<tr><td><code>swap(other)</code> / <code>swap(a,b)</code></td><td>形状と配列をまとめてO(1)で交換</td></tr>
+<tr><td><code>from_strings(vector&lt;string&gt;)</code></td><td>文字盤面を作成。行長不一致は <code>invalid_argument</code></td></tr>
+<tr><td><code>to_strings(Grid&lt;char&gt;)</code></td><td>文字列の配列へコピー</td></tr>
+</table></div>
+<p>添字アクセス・形状照会はO(1)。構築・コピー構築は時間と新規領域がO(HW)、全体fillは時間O(HW)・追加領域O(1)。reset・コピー代入も新しい盤面の構築にO(HW)かかり、さらに代入先の旧要素を破棄する。要素1個のコピー・代入・破棄をO(1)とすると、この破棄は旧セル数に比例する。<code>int</code>・<code>char</code> など個別の破棄処理を持たない型では不要。</p>
+<p>ムーブ構築・swapはO(1)。ムーブ代入の所有権移転はO(1)だが、同様に代入先の旧要素を破棄する費用がかかる。大きなセル型では要素操作の費用を別途加える。文字列変換は行数分も必要なため時間O(H+HW)。新規領域は <code>from_strings</code> がO(HW)、<code>to_strings</code> がO(H+HW)。空盤面でも定数の処理は残る。0×Nを文字列へ変換すると空配列になり、Nは失われる。</p>
+<p>要素参照は通常の代入・fillでは有効。reset・コピー代入で配列を置換すると無効になる。ムーブ・swapでは要素の所有者が変わるため、元のGridの参照として使い続けない。要素型のデストラクタは例外を投げないこと。</p>
+<h2 id="使い分けと未対応">使い分けと未対応</h2>
+<ul>
+<li>入力や候補から得た座標は <code>id/coord/at</code> で検査し、有効性を保証できる内側ループで <code>operator[]</code> や <code>*_unchecked</code> を使う。<code>NDEBUG</code> でassertを無効にしても、checked版の例外検査は残る。</li>
+<li><code>GridShape</code> だけなら盤面のコピー・確保は不要。近傍の列挙に <code>vector</code> や実行時の仮想呼出しは使わない。</li>
+<li>周期境界の長さ1・2では、方向が異なっても同じ行き先になる。<code>wrapped_step</code> を複数方向へ呼んで集合を作る場合、重複除去は利用者の責任。</li>
+<li>セル・辺の壁、移動費用を使う探索には <a href="#template/description/grid_path">GridSearch</a>、時間・向き・荷物を含む状態には <a href="#template/description/shortest_path">ShortestPath</a> を使える。問題固有の遷移・予約・更新の取消は利用者が決める。番兵付き配列、固定長盤面、並行書込みは今回の実装に含まない。</li>
+</ul>
+</article><aside><nav><a href="#template/description/grid">使い方</a><a href="#template/description/reference/grid" aria-current="page">API 仕様</a><a href="#template/examples/grid_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/examples/grid_minimal">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>grid_minimal.cpp</h1>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"grid.hpp"</span>
+
+<span class="keyword">#include</span> &lt;iostream&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="comment">// 文字マップと数値状態で、同じ行優先の ID を使う。</span>
+    <span class="keyword">auto</span> board = <span class="type">ahc::from_strings</span>({<span class="literal">"..#."</span>, <span class="literal">"...."</span>, <span class="literal">".#.."</span>});
+    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; shape = board.shape();
+    <span class="keyword">const</span> <span class="keyword">int</span> start = shape.id(1, 1);
+
+    std::cout &lt;&lt; <span class="literal">"open neighbors:"</span>;
+    <span class="keyword">for</span> (<span class="keyword">int</span> next : shape.neighbors4(start)) {
+        <span class="keyword">if</span> (board[next] == <span class="literal">'#'</span>) continue;
+        <span class="keyword">const</span> <span class="keyword">auto</span> p = shape.coord(next);
+        std::cout &lt;&lt; <span class="literal">" ("</span> &lt;&lt; p.row &lt;&lt; <span class="literal">','</span> &lt;&lt; p.col &lt;&lt; <span class="literal">')'</span>;
+    }
+    std::cout &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="keyword">int</span> visible = 0;
+    shape.for_each_ray(start, <span class="type">ahc::Dir4</span>::Right, [&amp;](<span class="keyword">int</span> id) {
+        <span class="keyword">if</span> (board[id] == <span class="literal">'#'</span>) <span class="keyword">return</span> <span class="keyword">false</span>;
+        ++visible;
+        <span class="keyword">return</span> <span class="keyword">true</span>;
+    });
+    std::cout &lt;&lt; <span class="literal">"visible to right: "</span> &lt;&lt; visible &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="type">ahc::Grid</span>&lt;<span class="keyword">int</span>&gt; visits(shape, 0);
+    ++visits[start];
+    <span class="keyword">const</span> <span class="keyword">auto</span> wrapped = shape.coord(shape.wrapped_step(shape.id(0, 0), <span class="type">ahc::Dir4</span>::Up));
+    std::cout &lt;&lt; <span class="literal">"wrapped up: "</span> &lt;&lt; wrapped.row &lt;&lt; <span class="literal">','</span> &lt;&lt; wrapped.col &lt;&lt; <span class="literal">'\n'</span>;
+    std::cout &lt;&lt; <span class="literal">"visits: "</span> &lt;&lt; visits(1, 1) &lt;&lt; <span class="literal">'\n'</span>;
+}</code></pre></div>
+</article><aside><nav><a href="#template/description/grid">使い方</a><a href="#template/description/reference/grid">API 仕様</a><a href="#template/examples/grid_minimal" aria-current="page">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/grid_ops">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>盤面を変換する・矩形を集計する</h1>
+<p><code>grid_ops</code> は、盤面の一部を加工したり、長方形の範囲をまとめて集計したりする部品です。例えば、<strong>配置候補の範囲に壁がないか何度も調べる</strong>なら累積和、<strong>多数の長方形が重なる回数を数える</strong>なら差分加算、<strong>ピースの向きを変えて配置を試す</strong>なら回転・貼付を使います。</p>
+<p>矩形は <code>Rect{上, 左, 下, 右}</code> で、<strong>下端と右端を含みません</strong>。</p>
+<h2 id="まず使う">まず使う</h2>
+<p>2つの矩形に加算し、全体と重なった部分の和を求めます。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+<span class="keyword">#include</span> &lt;iostream&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="type">ahc::GridDifference2D</span>&lt;&gt; updates(4, 5);
+    updates.add({1, 1, 3, 4}, 2);  <span class="comment">// 行1,2 × 列1,2,3 に+2</span>
+    updates.add({2, 2, 4, 5}, 1);  <span class="comment">// 行2,3 × 列2,3,4 に+1</span>
+    <span class="keyword">auto</span> board = updates.materialize();
+
+    <span class="type">ahc::PrefixSum2D</span>&lt;&gt; sums(board);
+    std::cout &lt;&lt; sums.sum({0, 0, 4, 5}) &lt;&lt; <span class="literal">'\n'</span>;  <span class="comment">// 18</span>
+    std::cout &lt;&lt; sums.sum({2, 2, 3, 4}) &lt;&lt; <span class="literal">'\n'</span>;  <span class="comment">// 6</span>
+}</code></pre></div>
+<p><code>add</code> は加算を予約し、<code>materialize()</code> で盤面を取り出します。取り出しても予約は残ります。予約を消すには <code>updates.clear()</code> を呼びます。</p>
+<h2 id="いつ使うか操作ごとの計算量">いつ使うか・操作ごとの計算量</h2>
+<p>盤面の高さを <code>H</code>、幅を <code>W</code>、全セル数を <code>N = HW</code>、操作する矩形の面積を <code>A</code> とします。累積和・差分の補助領域は <code>P = (H+1)(W+1)</code> 要素です。表の追加メモリは、既存盤面を除き、<strong>返す盤面と新しく保持する配列を含みます</strong>。要素1個の操作は <code>O(1)</code> とします。</p>
+<div class="table"><table>
+<tr><th>操作</th><th>いつ使うか</th><th>時間</th><th>追加メモリ</th></tr>
+<tr><td><code>PrefixSum2D&lt;&gt;(board)</code></td><td>固定盤面に対する矩形和を前計算する</td><td><code>O(P)</code></td><td><code>O(P)</code></td></tr>
+<tr><td><code>sums.sum(rect)</code></td><td>範囲内の得点・個数を求める。壁を1、空きを0にすれば障害物数も数えられる</td><td><code>O(1)</code></td><td><code>O(1)</code></td></tr>
+<tr><td><code>GridDifference2D&lt;&gt;(H, W)</code></td><td>多数の矩形加算を記録する配列を用意する</td><td><code>O(P)</code></td><td><code>O(P)</code></td></tr>
+<tr><td><code>updates.add(rect, delta)</code></td><td>範囲へ加点する。<code>+1</code>なら被覆数、<code>-1</code>ならその取消を記録する</td><td><code>O(1)</code></td><td><code>O(1)</code></td></tr>
+<tr><td><code>updates.materialize()</code></td><td>記録した加算から各マスの値を取り出す</td><td><code>O(N)</code></td><td>新しい盤面 <code>O(N)</code></td></tr>
+<tr><td><code>updates.clear()</code></td><td>同じ大きさで次の加算を最初からやり直す</td><td><code>O(P)</code></td><td><code>O(1)</code>、確保済み配列を再利用</td></tr>
+<tr><td><code>rotate_cw(board, turns)</code></td><td>ピースの向きを変えて配置を試す</td><td><code>O(N)</code></td><td>新しい盤面 <code>O(N)</code></td></tr>
+<tr><td><code>transpose(board)</code></td><td>縦横を入れ替え、行方向の処理を列方向にも使う</td><td><code>O(N)</code></td><td>新しい盤面 <code>O(N)</code></td></tr>
+<tr><td><code>flip_horizontal(board)</code> / <code>flip_vertical(board)</code></td><td>左右・上下に反転した配置候補を作る</td><td><code>O(N)</code></td><td>新しい盤面 <code>O(N)</code></td></tr>
+<tr><td><code>crop(board, rect)</code></td><td>局所領域を取り出して加工・保存する</td><td><code>O(A)</code></td><td>新しい盤面 <code>O(A)</code></td></tr>
+<tr><td><code>fill_rect(board, rect, value)</code></td><td>指定範囲を同じ値で塗る</td><td><code>O(A)</code></td><td><code>O(1)</code></td></tr>
+<tr><td><code>paste(src, part, dst, origin)</code></td><td>別盤面で作ったピースや変更済み領域を貼る</td><td><code>O(A)</code></td><td><code>O(1)</code></td></tr>
+<tr><td>同じ盤面の別位置へ <code>paste</code></td><td>元の値を保ちながら領域を複製する</td><td><code>O(A)</code></td><td>退避コピー <code>O(A)</code></td></tr>
+<tr><td><code>full_rect(shape)</code> / 集計器の <code>shape()</code></td><td>盤面全体の矩形・集計対象の形を取得する</td><td><code>O(1)</code></td><td><code>O(1)</code></td></tr>
+</table></div>
+<p><code>paste(src, dst, origin)</code> は元盤面全体を貼り、<code>A = src</code> のセル数です。同じ盤面の同じ位置への貼付は <code>O(1)</code>。空領域の変換・塗りつぶし・貼付・取り出しも <code>O(1)</code> ですが、累積和・差分の初期化と <code>clear()</code> は空盤面でも <code>O(P)</code> です。</p>
+<p><strong>累積和を使う目安</strong>：固定盤面に対して矩形和を <code>Q</code> 回求める場合、全体で <code>O(P+Q)</code>。毎回直接数えると各矩形の面積の合計に比例します。小さい範囲を1回だけ調べるなら直接走査で十分です。</p>
+<p><strong>差分加算を使う目安</strong>：<code>Q</code> 回の矩形加算をまとめ、最後に1回取り出すなら全体で <code>O(P+Q)</code>。毎回 <code>materialize()</code> すると取り出しだけで <code>O(QN)</code> かかるので、逐次更新のたびに盤面を読む用途には向きません。</p>
+<h2 id="回転切出し貼付">回転・切出し・貼付</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">auto</span> board = <span class="type">ahc::from_strings</span>({<span class="literal">"ab"</span>, <span class="literal">"cd"</span>});
+<span class="keyword">auto</span> turned = <span class="type">ahc::rotate_cw</span>(board);          <span class="comment">// 時計回り90度: ca / db</span>
+<span class="keyword">auto</span> part = <span class="type">ahc::crop</span>(turned, {0, 0, 2, 1}); <span class="comment">// 左の1列: c / d</span>
+
+<span class="type">ahc::Grid</span>&lt;char&gt; canvas(3, 4, <span class="literal">'.'</span>);
+<span class="type">ahc::paste</span>(part, canvas, {1, 2});            <span class="comment">// 左上を(1,2)に置く</span>
+<span class="comment">// canvas: .... / ..c. / ..d.</span></code></pre></div>
+<p><code>rotate_cw(board, 2)</code> は180度、<code>rotate_cw(board, -1)</code> は反時計回り90度です。他に <code>transpose(board)</code>、<code>flip_horizontal(board)</code>、<code>flip_vertical(board)</code> があります。</p>
+<p>回転・反転・切出しは新しい盤面を返し、元の盤面は変えません。<strong>回転数が0や4でも盤面をコピーするため <code>O(N)</code></strong> です。貼付は宛先を変更します。同じ盤面内の別位置への貼付は、重なりの有無によらず退避コピーを作ります。</p>
+<h2 id="境界と型に注意">境界と型に注意</h2>
+<ul>
+<li>矩形は <code>[top,bottom) × [left,right)</code>。<code>{1,2,1,4}</code> のような空矩形も使えます。</li>
+<li>矩形・貼付範囲は盤内に収めます。範囲外を自動で切り詰めたり、盤面を広げたりしません。不正な範囲は例外になります。</li>
+<li>累積和は<strong>作った時点の値</strong>を保持します。元の盤面を書き換えた後の値を集計するには作り直します。</li>
+<li>集計型の既定は <code>std::int64_t</code>。小数なら <code>PrefixSum2D&lt;double&gt;</code> などを使えます。</li>
+<li><strong>答えだけでなく途中の加減算も型の範囲に収まる必要があります。</strong> 桁あふれは検査しません。浮動小数点には丸め誤差があります。</li>
+<li>回転や <code>materialize()</code> は結果の盤面を毎回確保します。内側ループでの繰り返しには、その費用も含めます。</li>
+</ul>
+<p>頻繁な点更新と矩形和を混ぜるための動的データ構造は、この部品には含みません。</p>
+<h2 id="詳しい仕様">詳しい仕様</h2>
+<p>部分貼付、空盤面、大きさの上限、例外時の状態は <a href="#template/description/reference/grid_ops">詳細仕様</a> を参照。座標・近傍の基本は <a href="#template/description/grid">Gridの使い方</a> にあります。</p>
+</article><aside><nav><a href="#template/description/grid_ops" aria-current="page">使い方</a><a href="#template/description/reference/grid_ops">API 仕様</a><a href="#template/examples/grid_ops_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/reference/grid_ops">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>グリッドの変換・矩形操作・集計：詳細仕様</h1>
+<p>使い始める場合は <a href="#template/description/grid_ops">短いガイド</a> を参照。</p>
+<h2 id="状態と対象版">状態と対象版</h2>
+<ul>
+<li>部品 ID：<code>grid_ops</code>。<strong>C++17・標準ライブラリのみで実装済み</strong>。</li>
+<li>ソース：<code>grid_ops.hpp</code>。<code>grid.hpp</code> と同じディレクトリに置き、<code>#include "grid_ops.hpp"</code> で使う。</li>
+</ul>
+<h2 id="用途と責任範囲">用途と責任範囲</h2>
+<p>盤面の回転・反転、部分盤面の切出しや貼付、矩形内の点数・個数の集計、矩形加算をまとめて処理したい場合に使う。戻り値はデータを所有する <code>Grid&lt;T&gt;</code> で、元の盤面と寿命を共有しない。壁・移動の合法性・点数の意味・盤面を変換した際の外部座標や方向の更新は利用者が担当する。</p>
+<p>累積和は構築時点の盤面を保存する。元の盤面を書き換えても追従しない。頻繁な点更新と矩形問合せを混ぜる用途には、別途 Fenwick 木などが必要になる。差分加算は加算をまとめ、最後に盤面を取り出す用途に向く。動的な矩形和、盤面ビュー、暗黙の切詰め、in-place の回転は初版の対象外。</p>
+<h2 id="最小使用例">最小使用例</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"grid_ops.hpp"</span>
+
+<span class="type">ahc::GridDifference2D</span>&lt;&gt; updates(10, 20);
+updates.add({2, 3, 7, 9}, 1);  <span class="comment">// 行 2..6、列 3..8 に +1</span>
+<span class="keyword">auto</span> board = updates.materialize();
+<span class="type">ahc::PrefixSum2D</span>&lt;&gt; sums(board);
+<span class="keyword">auto</span> count = sums.sum({0, 0, 10, 20});  <span class="comment">// 30</span></code></pre></div>
+<p>実行例 <a href="#template/examples/grid_ops_minimal">grid_ops_minimal.cpp</a> は文字盤面の回転・貼付と、差分加算後の矩形和を示す。入力は不要。</p>
+<div class="code"><div><span>sh</span><button type="button" class="copy">コピー</button></div><pre><code>g++ -std=c++17 -O2 -I template/src template/examples/grid_ops_minimal.cpp -o /tmp/grid_ops_example
+/tmp/grid_ops_example</code></pre></div>
+<p>期待する出力：</p>
+<div class="code"><div><span>text</span><button type="button" class="copy">コピー</button></div><pre><code>....
+.ca.
+.db.
+total: 18
+overlap: 6</code></pre></div>
+<h2 id="公開-api">公開 API</h2>
+<p>すべて <code>namespace ahc</code> にある。<code>Rect{top, left, bottom, right}</code> は <strong>半開区間</strong> <code>[top,bottom) × [left,right)</code> を表す集成体。作成時は検査せず、矩形を受け取る操作で <code>0 &lt;= top &lt;= bottom &lt;= H</code>、<code>0 &lt;= left &lt;= right &lt;= W</code> を毎回検査する。逆転・負の座標・範囲外は <code>std::out_of_range</code>。空矩形も全端点を検査する。</p>
+<div class="table"><table>
+<tr><th>API</th><th>結果・状態の変更</th><th>前提・例外</th></tr>
+<tr><td><code>Rect full_rect(const GridShape&amp;)</code></td><td>盤面全体を表す矩形</td><td>確保なし、例外なし</td></tr>
+<tr><td><code>Grid&lt;T&gt; transpose(const Grid&lt;T&gt;&amp;)</code></td><td>転置した新しい盤面。形は <code>W × H</code></td><td>元の盤面は不変</td></tr>
+<tr><td><code>Grid&lt;T&gt; rotate_cw(const Grid&lt;T&gt;&amp;, int turns = 1)</code></td><td>時計回りに <code>turns × 90°</code> 回転した新しい盤面</td><td>負数は反時計回り。4 の剰余へ正規化する。奇数回では縦横が入れ替わる</td></tr>
+<tr><td><code>Grid&lt;T&gt; flip_horizontal(const Grid&lt;T&gt;&amp;)</code></td><td>左右を反転した新しい盤面</td><td>形は変わらない</td></tr>
+<tr><td><code>Grid&lt;T&gt; flip_vertical(const Grid&lt;T&gt;&amp;)</code></td><td>上下を反転した新しい盤面</td><td>形は変わらない</td></tr>
+<tr><td><code>Grid&lt;T&gt; crop(const Grid&lt;T&gt;&amp;, Rect)</code></td><td>矩形を原点 <code>(0,0)</code> へ切り出した独立した盤面</td><td>不正な矩形では元の盤面は不変</td></tr>
+<tr><td><code>void fill_rect(Grid&lt;T&gt;&amp;, Rect, const T&amp;)</code></td><td>矩形の各セルへ指定値を代入</td><td>境界検査後に変更する。空矩形では何もしない</td></tr>
+<tr><td><code>void paste(const Grid&lt;T&gt;&amp; src, Grid&lt;T&gt;&amp; dst, Cell origin)</code></td><td><code>src</code> 全体を <code>dst</code> の <code>origin</code> を左上として貼り付ける</td><td>両盤面の要素型は同一。貼付範囲全体が収まること</td></tr>
+<tr><td><code>void paste(const Grid&lt;T&gt;&amp; src, Rect part, Grid&lt;T&gt;&amp; dst, Cell origin)</code></td><td><code>src</code> の <code>part</code> を貼り付ける</td><td>自己貼付・重なる貼付にも対応。読み出す値は操作前の値</td></tr>
+<tr><td><code>PrefixSum2D&lt;Sum = std::int64_t&gt;()</code></td><td>空の <code>0 × 0</code> 累積和</td><td>空矩形の和は 0</td></tr>
+<tr><td><code>template&lt;class T&gt; explicit PrefixSum2D&lt;Sum&gt;(const Grid&lt;T&gt;&amp;)</code></td><td>盤面全体から累積和を構築</td><td>各要素を <code>Sum</code> へ変換する。構築後は元盤面と独立</td></tr>
+<tr><td><code>const GridShape&amp; PrefixSum2D::shape() const</code></td><td>集計対象の形を返す</td><td>内部参照。オブジェクトの破棄まで有効、代入・移動後は内容が変わる</td></tr>
+<tr><td><code>Sum PrefixSum2D::sum(Rect) const</code></td><td>指定矩形の和</td><td>空矩形は 0。内部状態は変えない</td></tr>
+<tr><td><code>GridDifference2D&lt;Sum = std::int64_t&gt;()</code></td><td>空の <code>0 × 0</code> 加算器</td><td>初期値 0</td></tr>
+<tr><td><code>GridDifference2D&lt;Sum&gt;(int height, int width)</code> / <code>explicit GridDifference2D&lt;Sum&gt;(GridShape)</code></td><td>全セル 0 の加算器</td><td>負の大きさは <code>std::invalid_argument</code></td></tr>
+<tr><td><code>const GridShape&amp; GridDifference2D::shape() const</code></td><td>加算対象の形を返す</td><td>内部参照。代入・移動後は内容が変わる</td></tr>
+<tr><td><code>void GridDifference2D::add(Rect, Sum delta)</code></td><td>矩形内の各セルへ <code>delta</code> を加算する予約を記録</td><td>負の加算も可能。空矩形では何もしない</td></tr>
+<tr><td><code>Grid&lt;Sum&gt; GridDifference2D::materialize() const</code></td><td>予約を反映した新しい盤面</td><td>予約は消えない。繰り返しても同じ結果。取り出した盤面を変更しても予約には影響しない</td></tr>
+<tr><td><code>void GridDifference2D::clear()</code></td><td>すべての予約を消し、0 に戻す</td><td>形と確保済み領域を保持する</td></tr>
+</table></div>
+<p>貼付では <code>origin.row &gt;= 0</code>、<code>origin.col &gt;= 0</code> と、<code>origin + 貼付形状</code> が宛先内にあることを検査する。空でも、例えば幅 2 の矩形を盤面の右端へ貼ることはできない。範囲外を切り詰めたり、盤面を自動拡大したりしない。</p>
+<p>通常の貼付は追加確保しない。同じ盤面から別の位置へ貼る場合は、対象矩形のコピーを先に作る。貼付元と先が同じ位置なら変更しない。コピー・変換の返却値や集計器は参照を借りず所有する。集計器のコピーは独立し、移動元は使用可能な <code>0 × 0</code> 状態になる。</p>
+<h2 id="費用と依存">費用と依存</h2>
+<p><code>A = H × W</code>、矩形の面積を <code>R</code>、累積和・差分の補助領域を <code>P = (H+1)(W+1)</code> とする。空盤面の変換・切出しと空矩形の塗りつぶしは定数時間。以下はいずれも最悪計算量で、要素 1 個のコピー・算術は定数時間とする。</p>
+<div class="table"><table>
+<tr><th>処理</th><th>時間</th><th>出力・保持領域</th><th>追加の一時領域</th></tr>
+<tr><td><code>full_rect</code>・集計器の <code>shape()</code></td><td><code>O(1)</code></td><td>追加なし</td><td><code>O(1)</code></td></tr>
+<tr><td>転置・回転・反転</td><td><code>O(A)</code></td><td>新しい盤面 <code>O(A)</code></td><td><code>O(1)</code></td></tr>
+<tr><td>切出し</td><td><code>O(R)</code></td><td>新しい盤面 <code>O(R)</code></td><td><code>O(1)</code></td></tr>
+<tr><td>塗りつぶし</td><td><code>O(R)</code></td><td>追加なし</td><td><code>O(1)</code></td></tr>
+<tr><td>別盤面から貼付</td><td><code>O(R)</code></td><td>追加なし</td><td><code>O(1)</code></td></tr>
+<tr><td>同一盤面の別位置へ貼付</td><td><code>O(R)</code></td><td>追加なし</td><td>コピー <code>O(R)</code></td></tr>
+<tr><td>同一盤面の同じ位置へ貼付</td><td><code>O(1)</code></td><td>追加なし</td><td><code>O(1)</code></td></tr>
+<tr><td>累積和の構築</td><td><code>O(P)</code></td><td><code>Sum</code> を <code>P</code> 個</td><td><code>O(1)</code></td></tr>
+<tr><td>矩形和</td><td><code>O(1)</code></td><td>追加なし</td><td><code>O(1)</code></td></tr>
+<tr><td>差分加算器の構築・clear</td><td><code>O(P)</code></td><td><code>Sum</code> を <code>P</code> 個</td><td><code>O(1)</code></td></tr>
+<tr><td>矩形加算の予約</td><td><code>O(1)</code></td><td>追加なし</td><td><code>O(1)</code></td></tr>
+<tr><td>加算結果の取り出し</td><td><code>O(A)</code></td><td>新しい盤面 <code>O(A)</code></td><td><code>O(1)</code></td></tr>
+</table></div>
+<p>回転回数は最初に4の剰余へ正規化するため、回数の絶対値によらず1回の走査で処理する。0回転でも返却値は独立したコピーなので <code>O(A)</code>。自己貼付で位置が異なる場合は、領域が重ならなくても <code>O(R)</code> の退避コピーを作る。累積和・差分の構築と <code>clear()</code> は、空盤面でも補助領域 <code>P</code> の処理が必要。</p>
+<p>依存は <code>grid.hpp</code> と C++ 標準ライブラリのみ。仮想関数や関数ポインタの呼出しはない。操作を繰り返す内側ループで盤面変換や <code>materialize()</code> を呼ぶと、毎回出力の確保・コピーが発生する。形だけを変えて参照するビューではない。</p>
+<h2 id="誤用制約未対応">誤用・制約・未対応</h2>
+<p>累積和と差分加算の <code>Sum</code> は符号付き整数型または浮動小数点型に限る。既定は <code>std::int64_t</code>。<code>bool</code>、符号なし整数、独自の数値クラスには対応しない。盤面変換・貼付の <code>T</code> は <code>Grid&lt;T&gt;</code> を構築・コピー・代入できる型が必要。</p>
+<p><strong>数値の変換・全中間値・結果が <code>Sum</code> で表現できることは利用者の責任</strong>。最終的な答えが収まるだけでは不十分で、矩形和の引き算途中、差分端点での加減算、復元途中の行累積も含める。整数の桁あふれ検査や飽和処理は行わない。浮動小数点では丸め誤差があり、加算順により結果が変わる。正確な個数や整数得点には十分な幅の整数型を使う。</p>
+<p>通常の盤面より 1 行・1 列大きい補助領域を使うため、累積和・差分は <strong><code>H+1 &lt;= INT_MAX</code>、<code>W+1 &lt;= INT_MAX</code>、<code>(H+1)(W+1) &lt;= INT_MAX</code></strong> が必要。加算する前に次元を検査し、違反は <code>std::length_error</code>。<code>H × W = 0</code> でもこの制限は適用される。許容された大きさでもメモリ不足なら確保例外が伝わる。</p>
+<p>不正な矩形・原点はすべての変更より先に検査する。<code>T</code> の代入が例外を投げる場合、塗りつぶし・貼付は途中まで適用される場合がある。盤面の形と所有権は保たれるが、セルの値は部分更新される。自己貼付の退避コピー中の失敗では宛先は変わらない。値を所有する <code>T</code> の代入・破棄も通常の C++ の例外安全性を満たすことを前提とする。</p>
+<p>集計器の構築に失敗しても入力盤面は不変。コピー代入に失敗しても宛先は不変。<code>materialize()</code> の確保に失敗しても記録済みの加算は保持される。</p>
+</article><aside><nav><a href="#template/description/grid_ops">使い方</a><a href="#template/description/reference/grid_ops" aria-current="page">API 仕様</a><a href="#template/examples/grid_ops_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/examples/grid_ops_minimal">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>grid_ops_minimal.cpp</h1>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"grid_ops.hpp"</span>
+
+<span class="keyword">#include</span> &lt;iostream&gt;
+<span class="keyword">#include</span> &lt;string&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">const</span> <span class="keyword">auto</span> piece = <span class="type">ahc::from_strings</span>({<span class="literal">"ab"</span>, <span class="literal">"cd"</span>});
+    <span class="keyword">auto</span> board = <span class="type">ahc::from_strings</span>({<span class="literal">"...."</span>, <span class="literal">"...."</span>, <span class="literal">"...."</span>});
+    <span class="type">ahc::paste</span>(<span class="type">ahc::rotate_cw</span>(piece), board, {1, 1});
+    <span class="keyword">for</span> (<span class="keyword">const</span> std::string&amp; row : <span class="type">ahc::to_strings</span>(board)) {
+        std::cout &lt;&lt; row &lt;&lt; <span class="literal">'\n'</span>;
+    }
+
+    <span class="type">ahc::GridDifference2D</span>&lt;&gt; coverage(3, 4);
+    coverage.add({0, 0, 2, 3}, 1);
+    coverage.add({1, 1, 3, 4}, 2);
+    <span class="keyword">const</span> <span class="keyword">auto</span> values = coverage.materialize();
+    <span class="keyword">const</span> <span class="type">ahc::PrefixSum2D</span>&lt;&gt; sums(values);
+    std::cout &lt;&lt; <span class="literal">"total: "</span> &lt;&lt; sums.sum({0, 0, 3, 4}) &lt;&lt; <span class="literal">'\n'</span>;
+    std::cout &lt;&lt; <span class="literal">"overlap: "</span> &lt;&lt; sums.sum({1, 1, 2, 3}) &lt;&lt; <span class="literal">'\n'</span>;
+}</code></pre></div>
+</article><aside><nav><a href="#template/description/grid_ops">使い方</a><a href="#template/description/reference/grid_ops">API 仕様</a><a href="#template/examples/grid_ops_minimal" aria-current="page">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/grid_search">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>連結成分を調べる・単位費用で全探索する</h1>
+<p>焼きなましなどで<strong>1マス消しても同色の領域が分断されないか</strong>を繰り返し調べるなら、<a href="#template/description/grid_search@1マス削除の局所連結判定">3×3の局所連結判定</a>を使えます。普通の経路探索には <a href="#template/description/grid_path">GridSearch</a> を使ってください。</p>
+<p><strong>壁を追加した結果、通路が分断されたか</strong>、<strong>空き領域のうち最大のものはどれか</strong>を調べるなら <code>connected_components4</code>。<strong>複数の拠点から全セルへの距離と最寄り拠点を求める</strong>なら <code>Bfs4</code> の複数始点探索が使えます。</p>
+<h2 id="まず連結成分を求める">まず連結成分を求める</h2>
+<p>壁以外のセルを上下左右でつなぎ、各領域に番号を付けます。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+<span class="keyword">#include</span> &lt;iostream&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">auto</span> board = <span class="type">ahc::from_strings</span>({<span class="literal">"..#.."</span>, <span class="literal">"..#.."</span>});
+    <span class="keyword">auto</span> components = <span class="type">ahc::connected_components4</span>(board.shape(), [&amp;](<span class="keyword">int</span> id) {
+        <span class="keyword">return</span> board[id] != <span class="literal">'#'</span>;
+    });
+
+    std::cout &lt;&lt; components.count() &lt;&lt; <span class="literal">'\n'</span>;  <span class="comment">// 2領域</span>
+    <span class="keyword">int</span> label = components.labels(0, 0);
+    std::cout &lt;&lt; components.sizes[label] &lt;&lt; <span class="literal">'\n'</span>;  <span class="comment">// 左の領域は4マス</span>
+    <span class="comment">// 壁のセルのラベルは -1</span>
+}</code></pre></div>
+<p><code>labels</code> は各セルの成分番号、<code>sizes[label]</code> はその成分のセル数です。壁のラベルは <code>-1</code> なので、サイズを読む前に <code>label &gt;= 0</code> を確認します。</p>
+<p>この関数が扱うのは、指定した条件を満たす<strong>セル同士の無向4近傍</strong>です。辺ごとの壁や一方通行の条件は指定できません。</p>
+<p>特定の色だけを通行可能にして、その色の領域を調べることもできます。全色を一度に色ごとに分ける機能や、盤面変更後に成分だけを差分更新する機能はありません。</p>
+<h2 id="1マス削除の局所連結判定">1マス削除の局所連結判定</h2><details class="compat"><summary>ヘッダに local_component_count4 がない場合</summary><p>次の補助関数を include の後、main の前に追加してください。すでに定義がある場合は追加不要です。</p><div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code>namespace ahc {
+constexpr <span class="keyword">int</span> local_component_count4(<span class="keyword">bool</span> nw, <span class="keyword">bool</span> n, <span class="keyword">bool</span> ne,
+                                    <span class="keyword">bool</span> w,          <span class="keyword">bool</span> e,
+                                    <span class="keyword">bool</span> sw, <span class="keyword">bool</span> s, <span class="keyword">bool</span> se) noexcept {
+    <span class="keyword">const</span> <span class="keyword">int</span> sides = n + e + s + w;
+    <span class="keyword">const</span> <span class="keyword">int</span> links = nw * n * w + ne * n * e + sw * s * w + se * s * e;
+    <span class="keyword">return</span> sides - links + (links == 4);
+}
+
+<span class="comment">// 変更前に呼ぶ。盤外は対象外。1以下なら中央を消しても同色の領域は分断されない。</span>
+<span class="comment">// 2以上でも窓の外でつながる場合がある。最後の1マスを残す条件は別に調べる。</span>
+template &lt;class T&gt;
+<span class="keyword">int</span> local_component_count4(<span class="keyword">const</span> Grid&lt;T&gt;&amp; board, Cell center) {
+    <span class="keyword">const</span> T&amp; color = board.at(center);
+    <span class="keyword">const</span> <span class="keyword">auto</span> same = [&amp;](<span class="keyword">int</span> dr, <span class="keyword">int</span> dc) {
+        <span class="keyword">const</span> Cell p{center.row + dr, center.col + dc};
+        <span class="keyword">return</span> board.contains(p) &amp;&amp; board[p] == color;
+    };
+    <span class="keyword">return</span> local_component_count4(same(-1, -1), same(-1, 0), same(-1, 1),
+                                  same( 0, -1),              same( 0, 1),
+                                  same( 1, -1), same( 1, 0), same( 1, 1));
+}
+}</code></pre></div></details>
+<p><code>local_component_count4</code> は、中央を取り除いたとき、上下左右に残る同色マスが <strong>3×3 の中で何グループに分かれるか</strong>を返します。変更前の盤面で呼びます。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+<span class="keyword">#include</span> &lt;iostream&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">auto</span> board = <span class="type">ahc::from_strings</span>({<span class="literal">"AA."</span>, <span class="literal">"AA."</span>, <span class="literal">"..."</span>});
+    <span class="keyword">const</span> <span class="type">ahc::Cell</span> p{1, 1};
+    <span class="keyword">int</span> k = <span class="type">ahc::local_component_count4</span>(board, p);
+    std::cout &lt;&lt; k &lt;&lt; <span class="literal">'\n'</span>;  <span class="comment">// 1。上と左の A は左上を通ってつながる</span>
+    <span class="keyword">if</span> (k &lt;= 1) board[p] = <span class="literal">'.'</span>;
+}</code></pre></div>
+<ul>
+<li><strong>0</strong>　上下左右に同色マスがありません。色を消滅させたくない場合は、残りの個数も確認します。</li>
+<li><strong>1</strong>　中央を消しても同色の領域は分断されません。</li>
+<li><strong>2〜4</strong>　窓の外を回ればつながる可能性があります。候補を保守的に棄却するか、中央を通らない BFS で確かめます。</li>
+</ul>
+<p>この疑似連結判定は、辺に壁のない上下左右の移動が前提です。斜めのマスは通れますが、斜め移動はできません。盤外は対象外です。塗り替え先の色の連結性は別に確認してください。</p>
+<p>自分の配列を使う場合は、中央を飛ばして左上から行順に「同色か」を8個渡せます。式と全周がつながる場合の補正は <a href="#template/description/reference/grid_search@局所連結判定の式">詳細仕様</a> にあります。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">int</span> k = <span class="type">ahc::local_component_count4</span>(a, b, c,
+                                    d,    e,
+                                    f, g, h);</code></pre></div>
+<h2 id="bfs4を使う場面">Bfs4を使う場面</h2>
+<p>全到達領域を単位費用で調べ、距離・親・最寄り始点の配列を直接読みたい場合に使います。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+<span class="keyword">#include</span> &lt;iostream&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">auto</span> board = <span class="type">ahc::from_strings</span>({<span class="literal">"..."</span>, <span class="literal">".#."</span>, <span class="literal">"..."</span>});
+    <span class="type">ahc::Bfs4</span> bfs(board.shape());
+    <span class="keyword">int</span> start = board.shape().id(0, 0);
+    <span class="keyword">int</span> goal = board.shape().id(2, 2);
+    <span class="keyword">auto</span> can_step = [&amp;](<span class="keyword">int</span> from, <span class="keyword">int</span> to) {
+        <span class="keyword">return</span> board[from] != <span class="literal">'#'</span> &amp;&amp; board[to] != <span class="literal">'#'</span>;
+    };
+
+    bfs.run(start, can_step);
+    std::cout &lt;&lt; bfs.distance(goal) &lt;&lt; <span class="literal">'\n'</span>;  <span class="comment">// 4。到達不能なら-1</span>
+    <span class="keyword">auto</span> path = bfs.path_to(goal);           <span class="comment">// 始点・終点を含むID列</span>
+
+    bfs.run({start, goal}, can_step);        <span class="comment">// 2始点から同時に探索</span>
+    <span class="keyword">int</span> nearest = bfs.root(board.shape().id(0, 2));
+    std::cout &lt;&lt; nearest &lt;&lt; <span class="literal">'\n'</span>;            <span class="comment">// 0。同距離なら先の始点</span>
+}</code></pre></div>
+<p>壁のない盤面なら <code>bfs.run(start)</code> だけで探索できます。<code>can_step(from,to)</code> には辺の壁や一方通行の条件も書けます。</p>
+<h2 id="操作ごとの計算量">操作ごとの計算量</h2>
+<p><code>N = H × W</code>、<code>K</code> は渡した始点数（重複も含む）、<code>L</code> は復元経路のセル数、<code>C</code> は連結成分数です。通行判定1回を <code>O(1)</code> とします。</p>
+<div class="table"><table>
+<tr><th>操作・API</th><th>得られるもの・用途</th><th>時間</th><th>メモリ・確保</th></tr>
+<tr><td><code>Bfs4(shape)</code>・<code>reset(shape)</code></td><td>距離・親・最寄り始点・キューを準備する</td><td>O(N)</td><td>O(N)、4本の <code>int</code> 配列を確保</td></tr>
+<tr><td><code>run(start)</code> / <code>run(sources)</code></td><td>到達可能な全セルの距離と経路を計算する</td><td>O(N + K)</td><td>準備した領域を再利用、通常は追加確保なし</td></tr>
+<tr><td><code>distance</code>・<code>parent</code>・<code>root</code>・<code>reached</code></td><td>1セルの距離・親・最寄り始点・到達可否</td><td>O(1)</td><td>追加なし</td></tr>
+<tr><td><code>visited_count</code>・<code>ready</code>・<code>shape</code></td><td>到達セル数・結果の有無・盤面の形状</td><td>O(1)</td><td>追加なし</td></tr>
+<tr><td><code>distances</code>・<code>parents</code>・<code>roots</code></td><td>全結果配列への読み取り専用参照</td><td>O(1)</td><td>コピーなし。参照先は次の探索で上書き</td></tr>
+<tr><td><code>path_to(goal)</code></td><td>始点・終点を含む経路を独立した配列で得る</td><td>O(L + 1)</td><td>戻り値に O(L)。到達不能は空</td></tr>
+<tr><td><code>Bfs4</code> のコピー / 結果配列のコピー</td><td>前回結果を保存する</td><td>O(N)</td><td>O(N)、独立した配列を確保</td></tr>
+<tr><td><code>connected_components4</code></td><td>全セルの領域番号と、領域ごとの面積を求める</td><td>O(N)</td><td>戻り値 O(N + C)、一時キュー O(N)。毎回確保</td></tr>
+<tr><td><code>local_component_count4</code></td><td>中央を除いた3×3で、上下左右の同色マスが属する成分数を求める</td><td>O(1)</td><td>O(1)、表・動的確保なし</td></tr>
+<tr><td><code>components.count()</code>・<code>labels[id]</code>・<code>sizes[label]</code></td><td>成分数・所属領域・領域の面積を読む</td><td>O(1)</td><td>追加なし</td></tr>
+</table></div>
+<p>距離・親・最寄り始点は、到達不能なら <code>-1</code>。始点の親も <code>-1</code> です。<code>run</code> に自身の結果配列を始点列として渡す場合だけ、始点退避に追加 <code>O(K)</code> の時間・メモリが必要です。空盤面でも定数の処理は残ります。</p>
+<h2 id="使うときの注意">使うときの注意</h2>
+<ul>
+<li><code>Bfs4</code> は毎回全配列を初期化します。同じオブジェクトを再利用すると確保は省けますが、全初期化は省けません。近くの目標だけを調べるなら <a href="#template/description/grid_path">GridSearch</a> を使います。</li>
+<li>始点は通行条件によらず距離0で登録されます。壁を始点にしたくない場合は、呼び出す前に確認します。</li>
+<li>探索中は壁・通行条件を変更しません。<code>can_step</code> は未訪問の隣接先にだけ呼ばれます。</li>
+<li>次の <code>run</code> で結果は上書きされます。配列を残すならコピーします。<code>path_to</code> の戻り値は独立しています。</li>
+<li>結果は正常に探索を終えてから読みます。探索途中で例外になった場合は無効です。<code>ready()</code> で結果の有無を確認できます。</li>
+<li>壁を変えたら探索・連結成分は再計算します。セル1個の変更でも自動で結果が更新されるわけではありません。</li>
+</ul>
+<h2 id="詳しい仕様">詳しい仕様</h2>
+<p>複数始点の同点順序、失敗時の状態、結果参照の寿命は <a href="#template/description/reference/grid_search">詳細仕様</a> を参照。0/1費用・Dijkstra・距離上限・目標打切りは <a href="#template/description/grid_path">GridSearch</a> にあります。</p>
+</article><aside><nav><a href="#template/description/grid_search" aria-current="page">使い方</a><a href="#template/description/reference/grid_search">API 仕様</a><a href="#template/examples/grid_search_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/reference/grid_search">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>グリッドの最短路と連結成分：詳細仕様</h1>
+<p>ヘッダに <code>local_component_count4</code> がない場合は、<a href="#template/description/grid_search@1マス削除の局所連結判定">補助関数を追加</a>してから例を試せます。</p><p>使い始める場合は <a href="#template/description/grid_search">短いガイド</a> を参照。</p>
+<p><strong>実装済み。C++17、標準ライブラリのみ。</strong> <code>grid_search.hpp</code> と <code>grid.hpp</code> を使う。<code>Bfs4</code> は単位重みの4近傍最短路、<code>connected_components4</code> は通行可能なセルの無向連結成分を求める。</p>
+<p>1マスの削除で領域が分断されないかを調べる場合は <a href="#template/description/reference/grid_search@局所連結判定の式">local_component_count4</a> を使える。0/1・費用付き・ノイズ・目標打切りなども使う場合は <a href="#template/description/grid_path">GridSearchの使い方</a> を参照。</p>
+<h2 id="使い始める">使い始める</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"grid_search.hpp"</span>
+
+<span class="keyword">auto</span> board = <span class="type">ahc::from_strings</span>({<span class="literal">"..."</span>, <span class="literal">".#."</span>, <span class="literal">"..."</span>});
+<span class="type">ahc::Bfs4</span> bfs(board.shape());
+<span class="keyword">int</span> start = board.shape().id(0, 0);
+<span class="keyword">int</span> goal = board.shape().id(2, 2);
+bfs.run(start, [&amp;](<span class="keyword">int</span> from, <span class="keyword">int</span> to) {
+    <span class="keyword">return</span> board[from] != <span class="literal">'#'</span> &amp;&amp; board[to] != <span class="literal">'#'</span>;
+});
+<span class="keyword">int</span> distance = bfs.distance(goal);  <span class="comment">// 4。到達不能なら -1。</span>
+<span class="keyword">auto</span> path = bfs.path_to(goal);     <span class="comment">// 始点・終点を含む ID 列。</span>
+
+bfs.run({start, goal}, [&amp;](<span class="keyword">int</span> from, <span class="keyword">int</span> to) {
+    <span class="keyword">return</span> board[from] != <span class="literal">'#'</span> &amp;&amp; board[to] != <span class="literal">'#'</span>;
+});
+<span class="keyword">int</span> nearest_source = bfs.root(board.shape().id(0, 2));</code></pre></div>
+<p>座標とセル ID の変換は <code>GridShape</code> が担当する。セル ID は行優先で <code>row * width + col</code>。壁が辺にある問題なら、<code>can_step(from, to)</code> にその辺の通行条件を書く。有向の条件にも対応する。全セルを通れる場合は <code>bfs.run(start)</code> だけでよい。</p>
+<p><a href="#template/examples/grid_search_minimal">実行可能な使用例</a> は単一始点の経路、複数始点からの最短距離、成分の大きさを示す。リポジトリルートで実行する。</p>
+<div class="code"><div><span>sh</span><button type="button" class="copy">コピー</button></div><pre><code>g++ -std=c++17 -O2 -I template/src template/examples/grid_search_minimal.cpp -o /tmp/grid_search_minimal
+/tmp/grid_search_minimal</code></pre></div>
+<p>期待する出力：</p>
+<div class="code"><div><span>text</span><button type="button" class="copy">コピー</button></div><pre><code>distance: 7
+path: (0,0) (0,1) (0,2) (0,3) (1,3) (1,4) (1,5) (0,5)
+nearest source to (2,3): (0,5), distance: 4
+components: 1, size: 15
+local groups: 1</code></pre></div>
+<h2 id="最短路-api">最短路 API</h2>
+<p><code>ahc::Bfs4</code> は形状と作業配列を所有する。生成直後と <code>reset</code> 直後は結果がなく、<code>ready()</code> は <code>false</code>。</p>
+<div class="table"><table>
+<tr><th>API</th><th>意味・戻り値</th></tr>
+<tr><td><code>Bfs4(GridShape shape = {})</code></td><td>指定形状の作業領域を確保する</td></tr>
+<tr><td><code>shape()</code></td><td>所有する <code>GridShape</code> への const 参照</td></tr>
+<tr><td><code>reset(shape)</code></td><td>新しい形状で作業領域を作り直す。確保に失敗したら旧状態を保持</td></tr>
+<tr><td><code>run(int source, can_step)</code></td><td>単一始点から全到達領域を探索</td></tr>
+<tr><td><code>run(const std::vector&lt;int&gt;&amp; sources, can_step)</code></td><td>複数始点から同時に探索</td></tr>
+<tr><td><code>run(std::initializer_list&lt;int&gt; sources, can_step)</code></td><td><code>{start, goal}</code> の形で複数始点を指定</td></tr>
+<tr><td>上記 <code>run</code> の第2引数省略</td><td>盤内の4近傍をすべて通行可能とする</td></tr>
+<tr><td><code>ready()</code></td><td>完了した結果を読めるか。例外を投げない</td></tr>
+<tr><td><code>distance(id)</code></td><td>最寄り始点からの辺数。到達不能は <code>-1</code></td></tr>
+<tr><td><code>parent(id)</code></td><td>復元用の1つ前のセル。始点と到達不能は <code>-1</code></td></tr>
+<tr><td><code>root(id)</code></td><td>選ばれた最寄り始点の ID。到達不能は <code>-1</code></td></tr>
+<tr><td><code>reached(id)</code></td><td><code>distance(id) != -1</code></td></tr>
+<tr><td><code>visited_count()</code></td><td>到達したセル数。始点を含み、重複は数えない</td></tr>
+<tr><td><code>distances()</code> / <code>parents()</code> / <code>roots()</code></td><td>各結果配列への <code>const std::vector&lt;int&gt;&amp;</code></td></tr>
+<tr><td><code>path_to(goal)</code></td><td>始点から終点までの ID 列を値で返す。到達不能は空、始点自身は1要素</td></tr>
+<tr><td><code>swap(other)</code> / <code>ahc::swap(a, b)</code></td><td>形状・作業領域・結果をまとめて交換</td></tr>
+</table></div>
+<p>重複する始点は1回だけ登録する。空の始点列は正常に完了し、全セルの結果が <code>-1</code>、到達数が0になる。空格子でも空の始点列を渡せる。同距離の最寄り始点は<strong>始点の入力順</strong>で選び、同じ始点からの経路の同点は<strong>上・右・下・左</strong>の展開順で決まる。</p>
+<p><code>can_step</code> は <code>bool(int from, int to)</code> として呼べる関数オブジェクト。テンプレート引数なので <code>std::function</code> は不要で、コピー不能な関数オブジェクトも使える。未訪問の隣接先に対してだけ呼ぶため、全辺に対する呼出し回数を前提にしてはいけない。探索中の通行条件と始点列は変化させず、同じ workspace を callback 内から再実行・リセット・代入しない。探索中は結果も読めない。</p>
+<p><strong>始点自体の通行可否は利用者が決める。</strong> 始点は無条件に距離0として登録する。壁セルを始点にしたくない場合は呼出し前に検査する。セル壁の例で <code>from</code> と <code>to</code> の両方を調べるのは、壁の始点から周囲へ出ることも禁じるため。目的地から逆算するとき、有向の条件なら逆辺の <code>can_step</code> を渡す。</p>
+<h2 id="失敗時の状態と結果の寿命">失敗時の状態と結果の寿命</h2>
+<ul>
+<li>始点 ID が1つでも範囲外なら <code>std::out_of_range</code>。すべての始点を先に検査するため、前回の成功結果を保持する。</li>
+<li><code>can_step</code> が例外を投げると、その例外を伝播して <code>ready() == false</code> になる。部分結果を成功扱いしない。次の <code>run</code> で作業領域を再利用できる。</li>
+<li>結果がない間の結果取得は <code>std::logic_error</code>。有効な結果があるときの範囲外 ID は <code>std::out_of_range</code>。この順で検査する。</li>
+<li>配列参照は workspace が所有する。次の <code>run</code> で値が上書きされるため、前回結果を残すならコピーする。取得済みの参照も callback 失敗後の部分結果を読んではいけない。<code>reset</code>・代入・move・swap 後は参照を取り直す。</li>
+<li><code>path_to</code> の返す <code>std::vector&lt;int&gt;</code> は独立した所有物なので、その後の探索で変化しない。</li>
+<li>workspace のコピーは独立した配列を持つ。move 後の元オブジェクトは0×0・結果なしとなり、再利用できる。代入と <code>reset</code> は確保に失敗した場合に旧状態を保持する。</li>
+<li>自身の <code>distances()</code> などを始点列として渡す場合も許可する。この場合だけ始点列を別配列へコピーしてから実行し、確保失敗時は旧結果を保持する。</li>
+</ul>
+<h2 id="連結成分-api">連結成分 API</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">auto</span> components = <span class="type">ahc::connected_components4</span>(board.shape(), [&amp;](<span class="keyword">int</span> id) {
+    <span class="keyword">return</span> board[id] != <span class="literal">'#'</span>;
+});
+<span class="keyword">int</span> number = components.count();
+<span class="keyword">int</span> label = components.labels[goal];  <span class="comment">// 壁なら -1、それ以外は成分 ID。</span>
+<span class="keyword">int</span> area = components.sizes[label];  <span class="comment">// label &gt;= 0 を確認してから読む。</span></code></pre></div>
+<p>戻り値 <code>ahc::GridComponents</code> は <code>Grid&lt;int&gt; labels</code> と <code>std::vector&lt;int&gt; sizes</code> を所有する。<code>count()</code> は成分数。成分 ID は <code>0..count()-1</code> で、成分に属する最小セル ID の昇順に付く。非通行セルのラベルは <code>-1</code>。全セルが壁、または空格子なら成分数0になる。</p>
+<p><code>passable(int id)</code> は各セルにつきちょうど1回評価する。通行可能なセル同士の無向4近傍が対象で、<strong>有向辺・辺の壁・全色を一度に色ごとに分ける操作</strong>はこの API の対象外。特定の1色に絞る条件は指定できる。辺の壁がある無向成分や全色の同色成分が必要なら、BFS の通行条件と利用者側の始点管理で組み立てる。探索中は盤面の通行条件を変えない。callback や確保が例外を投げた場合は戻り値を返さず、利用者の盤面を変更しない。callback 自身の外部への書込みは取り消さない。</p>
+<h2 id="局所連結判定の式">局所連結判定の式</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code>constexpr <span class="keyword">int</span> local_component_count4(<span class="keyword">bool</span> a, <span class="keyword">bool</span> b, <span class="keyword">bool</span> c,
+                                     <span class="keyword">bool</span> d,         <span class="keyword">bool</span> e,
+                                     <span class="keyword">bool</span> f, <span class="keyword">bool</span> g, <span class="keyword">bool</span> h) noexcept;
+template &lt;class T&gt;
+<span class="keyword">int</span> local_component_count4(<span class="keyword">const</span> Grid&lt;T&gt;&amp; board, Cell center);</code></pre></div>
+<p>中央を除いた3×3の対象マスを無向4近傍でつなぐ。<strong>上下左右の少なくとも1マスを含む成分の数</strong>を 0〜4 で返す。角だけにある孤立成分は数えない。辺の壁、周期境界、斜め移動は扱わない。</p>
+<ul>
+<li>8引数版は下の配置で各マスが対象なら <code>true</code> を渡す。全256通りが有効。</li>
+<li>盤面版は削除前の <code>board.at(center)</code> を基準に <code>board[p] == board[center]</code> で判定する。盤外は常に対象外。中央が盤外なら空盤面を含めて <code>std::out_of_range</code>。等値比較には安定した副作用のない比較を使い、比較で発生した例外は伝播する。盤面の変更・要素のコピー・参照の保持は行わない。</li>
+</ul>
+<div class="code"><div><span>text</span><button type="button" class="copy">コピー</button></div><pre><code>a b c
+d X e
+f g h
+
+sides = b + d + e + g
+links = a*b*d + b*c*e + d*f*g + e*g*h
+count = sides - links + (links == 4)</code></pre></div>
+<p>対象を1、それ以外を0とする。上下左右を頂点と考えると、角を経由して隣り合う2頂点を結ぶたびに成分が1つ減る。全周が埋まると最後の1本は閉路を作るため、1を足し戻す。</p>
+<p>削除前に中央を通っていた経路は、結果が1以下なら中央を通らずに接続できる。2以上でも3×3の外の経路でつながる場合があり、分断の確定には追加検査が必要。最後の1マスの削除を禁止する場合は個数を別に管理する。複数マスを消すときは1マスずつ盤面に反映してから次を判定する。</p>
+<h2 id="費用と適用範囲">費用と適用範囲</h2>
+<p>セル数を <code>V = height * width</code>、始点入力数（重複も含む）を <code>K</code>、復元する経路のセル数を <code>L</code> とする。空の入力でも定数の処理は残る。</p>
+<div class="table"><table>
+<tr><th>処理</th><th>時間</th><th>保持・追加メモリ</th></tr>
+<tr><td><code>Bfs4</code> 生成・<code>reset</code></td><td>O(V)</td><td>距離・親・root・FIFOの4本で <code>4 * V * sizeof(int)</code> と管理領域</td></tr>
+<tr><td><code>run</code></td><td>O(V + K)、callback の費用を別途加算</td><td>既存領域を再利用。通常の実行中は確保しない</td></tr>
+<tr><td>距離・親・root・到達数の取得</td><td>O(1)</td><td>追加領域なし</td></tr>
+<tr><td><code>distances</code> / <code>parents</code> / <code>roots</code> の参照取得</td><td>O(1)</td><td>コピーなし。取得配列をコピーするなら時間・追加領域ともO(V)</td></tr>
+<tr><td>workspace のコピー</td><td>O(V)</td><td>4本の配列を独立して保持するためO(V)</td></tr>
+<tr><td>move・<code>swap</code>・<code>shape</code>・<code>ready</code></td><td>O(1)</td><td>追加領域O(1)</td></tr>
+<tr><td><code>path_to</code></td><td>O(L + 1)</td><td>戻り値に O(L)。到達不能は空</td></tr>
+<tr><td><code>connected_components4</code></td><td>O(V)、callback の費用を別途加算</td><td>戻り値のラベル O(V)、成分数 C のサイズ列 O(C)、一時 FIFO O(V)</td></tr>
+<tr><td><code>local_component_count4</code></td><td>O(1)、盤面版は別途最大8回の等値比較</td><td>追加 O(1)、表・動的確保なし</td></tr>
+<tr><td>成分の <code>count()</code>・<code>labels[id]</code>・<code>sizes[label]</code></td><td>O(1)</td><td>追加領域なし</td></tr>
+</table></div>
+<p><code>run</code> は毎回3本の結果配列を全初期化する。到達領域が小さくても O(V) で、世代番号による部分初期化はない。親と最寄り始点は常に保持する。成分列挙は呼ぶたびに結果・作業領域を確保する。結果参照を始点列に渡す場合は上記の退避 O(K) が加わる。</p>
+<p><code>Bfs4</code> 自体は全探索する単位重みの4近傍専用。費用付き・目標打切り・距離上限は <a href="#template/description/grid_path">GridSearch</a>、8近傍・周期境界・向きや時刻を含む状態は <a href="#template/description/shortest_path">ShortestPath</a> を使う。動的グラフの変更に追従する差分再探索は行わない。</p>
+</article><aside><nav><a href="#template/description/grid_search">使い方</a><a href="#template/description/reference/grid_search" aria-current="page">API 仕様</a><a href="#template/examples/grid_search_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/examples/grid_search_minimal">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>grid_search_minimal.cpp</h1>
+<p>ヘッダに <code>local_component_count4</code> がない場合は、<a href="#template/description/grid_search@1マス削除の局所連結判定">補助関数を追加</a>してから例を試せます。</p><div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"grid_search.hpp"</span>
+
+<span class="keyword">#include</span> &lt;iostream&gt;
+<span class="keyword">#include</span> &lt;vector&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">const</span> <span class="keyword">auto</span> board = <span class="type">ahc::from_strings</span>({
+        <span class="literal">"S...#G"</span>,
+        <span class="literal">".##..."</span>,
+        <span class="literal">"......"</span>,
+    });
+    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; shape = board.shape();
+    <span class="keyword">const</span> <span class="keyword">int</span> start = shape.id(0, 0);
+    <span class="keyword">const</span> <span class="keyword">int</span> goal = shape.id(0, 5);
+    <span class="keyword">const</span> <span class="keyword">auto</span> can_step = [&amp;](<span class="keyword">int</span> from, <span class="keyword">int</span> to) {
+        <span class="keyword">return</span> board[from] != <span class="literal">'#'</span> &amp;&amp; board[to] != <span class="literal">'#'</span>;
+    };
+
+    <span class="type">ahc::Bfs4</span> bfs(shape);
+    bfs.run(start, can_step);
+    std::cout &lt;&lt; <span class="literal">"distance: "</span> &lt;&lt; bfs.distance(goal) &lt;&lt; <span class="literal">'\n'</span>;
+    std::cout &lt;&lt; <span class="literal">"path:"</span>;
+    <span class="keyword">for</span> (<span class="keyword">int</span> id : bfs.path_to(goal)) {
+        <span class="keyword">const</span> <span class="keyword">auto</span> cell = shape.coord(id);
+        std::cout &lt;&lt; <span class="literal">" ("</span> &lt;&lt; cell.row &lt;&lt; <span class="literal">','</span> &lt;&lt; cell.col &lt;&lt; <span class="literal">')'</span>;
+    }
+    std::cout &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="comment">// 同じ配列で次の探索を行う。最寄り始点の ID も取得できる。</span>
+    bfs.run({start, goal}, can_step);
+    <span class="keyword">const</span> <span class="keyword">int</span> target = shape.id(2, 3);
+    <span class="keyword">const</span> <span class="keyword">auto</span> nearest = shape.coord(bfs.root(target));
+    std::cout &lt;&lt; <span class="literal">"nearest source to (2,3): ("</span> &lt;&lt; nearest.row &lt;&lt; <span class="literal">','</span> &lt;&lt; nearest.col
+              &lt;&lt; <span class="literal">"), distance: "</span> &lt;&lt; bfs.distance(target) &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="keyword">const</span> <span class="keyword">auto</span> components = <span class="type">ahc::connected_components4</span>(shape, [&amp;](<span class="keyword">int</span> id) {
+        <span class="keyword">return</span> board[id] != <span class="literal">'#'</span>;
+    });
+    std::cout &lt;&lt; <span class="literal">"components: "</span> &lt;&lt; components.count()
+              &lt;&lt; <span class="literal">", size: "</span> &lt;&lt; components.sizes.front() &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="comment">// 塗り替える前に、中央の A を消しても残りの A がつながるか調べる。</span>
+    <span class="keyword">const</span> <span class="keyword">auto</span> colors = <span class="type">ahc::from_strings</span>({<span class="literal">"AA."</span>, <span class="literal">"AA."</span>, <span class="literal">"..."</span>});
+    <span class="keyword">const</span> <span class="keyword">int</span> groups = <span class="type">ahc::local_component_count4</span>(colors, {1, 1});
+    std::cout &lt;&lt; <span class="literal">"local groups: "</span> &lt;&lt; groups &lt;&lt; <span class="literal">'\n'</span>;  <span class="comment">// 1。左上を経由できる。</span>
+}</code></pre></div>
+</article><aside><nav><a href="#template/description/grid_search">使い方</a><a href="#template/description/reference/grid_search">API 仕様</a><a href="#template/examples/grid_search_minimal" aria-current="page">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/shortest_path">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>状態IDで最短路を求める</h1>
+<p><code>ShortestPath</code> は、一般グラフや「位置×向き」「位置×時刻」の最短路に使います。
+通常の4近傍の盤面なら、<a href="#template/description/grid_path">GridSearch</a> の方が短く書けます。</p>
+<p>例えば、車の方向転換に費用があるなら「セル×向き」、予約されたセルへの同時進入を避けるなら「セル×時刻」を状態にします。ワープ・8方向移動・待機なども、自分で遷移を列挙できます。</p>
+<h2 id="まず動かす">まず動かす</h2>
+<p>頂点に <code>0</code> から連続するIDを付け、次の頂点と費用を <code>emit</code> で渡します。
+この例では、頂点0から頂点2への距離が5、経路が0→1→2になります。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+<span class="keyword">#include</span> &lt;iostream&gt;
+<span class="keyword">#include</span> &lt;utility&gt;
+<span class="keyword">#include</span> &lt;vector&gt;
+
+<span class="keyword">int</span> main() {
+    std::vector&lt;std::vector&lt;std::pair&lt;<span class="keyword">int</span>, <span class="keyword">int</span>&gt;&gt;&gt; edges(3);
+    edges[0] = {{1, 2}, {2, 7}};
+    edges[1] = {{2, 3}};
+
+    <span class="type">ahc::ShortestPath</span>&lt;&gt; search(3);
+    <span class="keyword">auto</span> expand = [&amp;](<span class="keyword">int</span> from, <span class="keyword">auto</span> emit) {
+        <span class="keyword">for</span> (<span class="keyword">auto</span> [to, cost] : edges[from]) emit(to, cost);
+    };
+    search.dijkstra(0, expand);
+
+    std::cout &lt;&lt; search.distance(2) &lt;&lt; <span class="literal">'\n'</span>;  <span class="comment">// 5</span>
+    <span class="keyword">for</span> (<span class="keyword">int</span> v : search.path_to(2)) std::cout &lt;&lt; v &lt;&lt; <span class="literal">' '</span>;  <span class="comment">// 0 1 2</span>
+    std::cout &lt;&lt; <span class="literal">'\n'</span>;
+}</code></pre></div>
+<p><code>expand</code> は、その場で合法な遷移を生成しても構いません。
+同じ <code>search</code> を次の探索でも使うと、作業領域を再利用できます。</p>
+<h2 id="探索方法を選ぶ">探索方法を選ぶ</h2>
+<div class="table"><table>
+<tr><th>呼び出し</th><th>辺の費用</th><th>遷移の渡し方</th></tr>
+<tr><td><code>search.bfs(sources, expand)</code></td><td>すべて1</td><td><code>emit(to)</code></td></tr>
+<tr><td><code>search.zero_one_bfs(sources, expand)</code></td><td>0または1</td><td><code>emit(to, cost)</code></td></tr>
+<tr><td><code>search.dijkstra(sources, expand)</code></td><td>有限・非負</td><td><code>emit(to, cost)</code></td></tr>
+</table></div>
+<p>費用型の既定は <code>int64_t</code> です。小数を使う場合は <code>ShortestPath&lt;double&gt;</code> にします。
+指定した探索方法に合わない費用は、例外になります。</p>
+<h2 id="始点を増やす">始点を増やす</h2>
+<p><code>sources</code> には1個のID、<code>std::vector&lt;int&gt;</code>、<code>{0, 2}</code> のような始点列を渡せます。
+各始点の初期距離は0で、最も安く到達できる始点からの経路を求めます。</p>
+<ul>
+<li>複数始点：<code>search.dijkstra({0, 2}, expand)</code></li>
+<li>始点ごとの初期費用：<code>search.dijkstra_from({{0, 0}, {2, 5}}, expand)</code></li>
+</ul>
+<p>始点の重複はまとめられます。空の始点列も使え、その場合は到達した頂点がありません。</p>
+<h2 id="目標距離上限同点の選び方">目標・距離上限・同点の選び方</h2>
+<p><code>SearchOptions&lt;Cost&gt;</code> を最後の引数へ渡します。すべて省略できます。</p>
+<div class="table"><table>
+<tr><th>設定</th><th>使う場面</th></tr>
+<tr><td><code>goal</code></td><td>目標の距離が確定したら終了する</td></tr>
+<tr><td><code>max_distance</code></td><td>初期費用を含め、上限以下だけを探索する</td></tr>
+<tr><td><code>tie_seed</code></td><td>最短距離を保ったまま、同点の経路の選び方を変える</td></tr>
+</table></div>
+<p>上の例の探索呼び出しは、次のように置き換えられます。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="type">ahc::SearchOptions</span>&lt;&gt; options;
+options.goal = 2;
+options.max_distance = 10;
+options.tie_seed = 123;
+search.dijkstra(0, expand, options);</code></pre></div>
+<p>同じ入力とseedなら結果を再現できます。異なるseedで必ず別経路になるわけではありません。
+費用そのものを変えて候補を作る場合は、<a href="#template/description/search_noise">辺ノイズ</a> を使います。</p>
+<h2 id="結果を読むときの注意">結果を読むときの注意</h2>
+<ul>
+<li><code>distance(v)</code> は距離、<code>path_to(v)</code> は始点・終点を含むID列です。</li>
+<li><code>parent(v)</code> は直前の頂点、<code>root(v)</code> は選ばれた始点です。経路の出発点の親は <code>-1</code> です。</li>
+<li><code>exhausted()==true</code> なら指定範囲を探索済みです。到達不能・上限外の距離は <code>-1</code>、経路は空になります。</li>
+<li>目標で打ち切った後は、<code>settled(v)</code> を確認してから他の頂点の結果を読みます。未確定の結果を読むと例外になり、未確定だけでは到達不能と判断できません。</li>
+</ul>
+<p>探索中は遷移・費用・始点を固定し、同じ <code>search</code> をcallbackから再実行しないでください。
+探索中に例外が出た場合は <code>ready()==false</code> になり、次の探索まで結果を使えません。</p>
+<h2 id="状態を増やす">状態を増やす</h2>
+<p>次の移動が向きや時刻で変わる場合は、それもIDに含めます。
+<a href="#template/examples/grid_state_minimal">位置×向き・位置×時刻の実行例</a> には、方向転換の費用と予約セルの回避を載せています。</p>
+<p>状態数の積が <code>int</code> に収まることを確認し、必要なメモリも見積もります。
+<a href="#template/description/reference/shortest_path@状態を増やす">状態の作り方</a>、<a href="#template/description/reference/shortest_path@失敗時の状態と数値">例外・数値の仕様</a>、<a href="#template/description/reference/shortest_path@計算量と確保">計算量・メモリ</a> は詳細仕様を参照してください。</p>
+<h2 id="操作ごとの計算量">操作ごとの計算量</h2>
+<p>全状態数を <code>V</code>、始点入力数を <code>K</code>、今回距離候補に登録した状態数を <code>R</code>、実際に <code>emit</code> した辺の延べ数を <code>E</code>、経路の状態数を <code>L</code> とします。<code>R</code> は未確定の候補も含みます。辺・費用を生成するcallbackの処理時間は、以下に別途加えてください。</p>
+<div class="table"><table>
+<tr><th>操作</th><th>時間</th><th>メモリ</th></tr>
+<tr><td>構築・<code>reset</code></td><td>O(V)</td><td>基本領域O(V)</td></tr>
+<tr><td><code>bfs</code></td><td>O(K + R + E + 1)</td><td>基本領域に加え、FIFOキューO(R)</td></tr>
+<tr><td><code>zero_one_bfs</code></td><td>O(K + R + E + 1)</td><td>基本領域に加え、dequeは安全な上界としてO(R + E)</td></tr>
+<tr><td><code>dijkstra</code>・<code>dijkstra_from</code></td><td>O(K + (R + E + 1) log(R + E + 2))</td><td>基本領域に加え、ヒープO(R + E)</td></tr>
+<tr><td><code>distance</code>・<code>parent</code>・<code>root</code>・<code>settled</code>・<code>settled_count</code></td><td>1回O(1)</td><td>追加O(1)</td></tr>
+<tr><td><code>path_to</code></td><td>O(L + 1)</td><td>戻り値O(L)</td></tr>
+</table></div>
+<p><strong>Dijkstraのヒープは「1状態につき1個」ではありません。</strong> 距離を改善するたびに候補を追加し、古い候補は取り出したときに捨てるため、辺数を含む上界で記載しています。</p>
+<ul>
+<li><code>goal</code>・<code>max_distance</code> で途中終了すれば、触れた <code>R</code>・<code>E</code> に応じた処理になります。ただし最悪時は全体を探索し、基本領域O(V)も必要です。</li>
+<li>BFS・0/1 BFSの <code>tie_seed</code> は、展開する状態ごとの候補辺数を <code>d</code> として、合計O(Σ d log(d + 1))時間・最大O(max d)領域を追加します。出辺の多い一般グラフでは並べ替え費用に注意してください。Dijkstraの <code>tie_seed</code> は上表の計算量を変えません。</li>
+<li>同じ探索器では作業領域の容量を再利用します。通常は全状態を初期化しませんが、初回・容量不足時に確保が入り、約2^31回に1回の世代番号の周回ではO(V)の初期化が入ります。</li>
+</ul>
+<p>例えばNセルで4方向を状態に持つなら <code>V = 4N</code>、T段階の時刻を持つなら <code>V = TN</code>。状態を増やすほど、探索を途中で止めても基本領域は増えます。</p>
+</article><aside><nav><a href="#template/description/shortest_path" aria-current="page">使い方</a><a href="#template/description/reference/shortest_path">API 仕様</a><a href="#template/examples/grid_state_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/reference/shortest_path">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>整数の状態IDで使う最短路（詳細仕様）</h1>
+<p><a href="#template/description/shortest_path">使い方ガイドへ戻る</a></p>
+<p><strong>実装済み。C++17、標準ライブラリのみ。</strong> <code>shortest_path.hpp</code> は盤面の形を持たず、利用者が列挙した辺を探索する。通常の4近傍には <a href="#template/description/grid_path">GridSearch</a> を使い、向き・時刻などを含む状態や一般グラフにはこちらを使う。</p>
+<h2 id="最小例">最小例</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+
+std::vector&lt;std::vector&lt;std::pair&lt;<span class="keyword">int</span>, <span class="keyword">int</span>&gt;&gt;&gt; edges(3);
+edges[0] = {{1, 2}, {2, 7}};
+edges[1] = {{2, 3}};
+
+<span class="type">ahc::ShortestPath</span>&lt;&gt; search(3);
+search.dijkstra(0, [&amp;](<span class="keyword">int</span> from, <span class="keyword">auto</span> emit) {
+    <span class="keyword">for</span> (<span class="keyword">auto</span> [to, cost] : edges[from]) emit(to, cost);
+});
+<span class="keyword">auto</span> distance = search.distance(2); <span class="comment">// 5。</span>
+<span class="keyword">auto</span> path = search.path_to(2);      <span class="comment">// {0, 1, 2}。</span></code></pre></div>
+<p><code>expand(from, emit)</code> がその状態からの遷移を列挙する。BFSでは <code>emit(to)</code>、0/1 BFSとDijkstraでは <code>emit(to, cost)</code> を呼ぶ。辺を事前に配列化せず、その場で合法な遷移を生成してもよい。関数はテンプレートで受け取り、<code>std::function</code> や仮想関数を要求しない。</p>
+<h2 id="api">API</h2>
+<p>頂点は <code>0..vertex_count-1</code> の <code>int</code>。費用型 <code>Cost</code> は符号付き整数か浮動小数で、既定は <code>int64_t</code>。</p>
+<div class="table"><table>
+<tr><th>API</th><th>意味</th></tr>
+<tr><td><code>ShortestPath&lt;Cost&gt;(vertex_count=0)</code></td><td>作業領域を作る。負の頂点数は <code>invalid_argument</code></td></tr>
+<tr><td><code>vertex_count()</code> / <code>reset(count)</code></td><td>頂点数／結果を消して領域を作り直す</td></tr>
+<tr><td><code>bfs(sources, expand, options={})</code></td><td>各辺の費用1</td></tr>
+<tr><td><code>zero_one_bfs(sources, expand, options={})</code></td><td>各辺の費用0か1</td></tr>
+<tr><td><code>dijkstra(sources, expand, options={})</code></td><td>各辺の費用が有限・非負</td></tr>
+<tr><td><code>dijkstra_from(starts, expand, options={})</code></td><td>始点ごとの開始費用を含めて最小化</td></tr>
+<tr><td><code>ready()</code> / <code>exhausted()</code></td><td>正常な結果がある／指定範囲を探索し尽くした</td></tr>
+<tr><td><code>settled(v)</code> / <code>reached(v)</code></td><td>頂点vの最短距離が確定済みか</td></tr>
+<tr><td><code>distance(v)</code> / <code>parent(v)</code> / <code>root(v)</code></td><td>距離／親ID／選ばれた始点ID</td></tr>
+<tr><td><code>settled_count()</code> / <code>path_to(v)</code></td><td>確定数／始点・終点を含む独立したID列</td></tr>
+<tr><td><code>swap(other)</code> / <code>ahc::swap(a,b)</code></td><td>作業領域・結果をまとめて交換</td></tr>
+</table></div>
+<p><code>sources</code> は <code>int</code>、<code>const vector&lt;int&gt;&amp;</code>、<code>initializer_list&lt;int&gt;</code>。単一始点も複数始点も同じAPIを使う。始点の初期距離は0。重複は統合し、空の始点列は正常終了する。<code>starts</code> は <code>const vector&lt;SearchStart&lt;Cost&gt;&gt;&amp;</code>、要素は <code>{vertex, cost}</code>。同じ始点の費用は最小値へまとめる。指定した始点も、別の始点から安く到達できればそちらの経路を選ぶ。</p>
+<p><code>SearchOptions&lt;Cost&gt;</code> は次の3項目を持つ。省略時はいずれも未指定。</p>
+<div class="table"><table>
+<tr><th>項目</th><th>作用</th></tr>
+<tr><td><code>goal</code></td><td>目標ID。距離が確定した時点で終了し、<code>exhausted()==false</code> になる</td></tr>
+<tr><td><code>max_distance</code></td><td>開始費用込みの距離上限。上限ちょうどを含む</td></tr>
+<tr><td><code>tie_seed</code></td><td>費用を変えずに同点の選び方を変えるseed</td></tr>
+</table></div>
+<p>探索を尽くした場合、到達不能・上限外の <code>distance/parent/root</code> は <code>-1</code>、経路は空。選ばれた経路の出発点の親は <code>-1</code>。目標で早期終了した場合、未確定頂点の <code>distance/parent/root/path_to</code> は <code>logic_error</code>。<code>settled(v)==false</code> だけでは到達不能と決められない。目標が到達不能・上限外なら探索を尽くして終了する。0費用の辺は上限距離上でも展開する。</p>
+<p>同費用では既存の親を維持し、より安いときだけ更新する。0費用の循環があっても経路復元は循環しない。seedなしのBFSは始点・辺の列挙順、Dijkstraは同距離なら登録順を使う。0/1 BFSは0費用の候補をdequeの前へ積むため、単純な辺列挙順の優先にはならない。</p>
+<p>同点乱択はBFS・0/1 BFSでは出辺順を固定ハッシュで並べ替え、Dijkstraでは同距離のヒープ順位を変える。距離の優先順位は保つ。同じ入力・seedなら再現できるが、最短経路の一様抽出や、seedごとに異なる経路は保証しない。元の費用を変えたい場合は <a href="#template/description/search_noise">辺ノイズ</a> を使う。</p>
+<p>BFS・0/1 BFSの乱択キーは、比較のたびに再計算せず各候補辺で1回だけ求める。候補が4辺以下なら挿入ソートを使い、それ以上なら通常のソートを使う。行先が確定済みの辺もID・費用を検査してから除外するので、不要なハッシュ計算を省いても不正入力の検出は維持する。</p>
+<h2 id="状態を増やす">状態を増やす</h2>
+<p>次の移動や費用が到着方向・時刻に依存する場合、セルIDだけでは状態が足りない。例として <code>cell * 4 + direction</code> や <code>time * cell_count + cell</code> をIDにする。</p>
+<p><a href="#template/examples/grid_state_minimal">実行できる例</a> は次の2種類を含む。</p>
+<ul>
+<li><strong>方向転換の費用</strong>：位置×4方向の状態から、移動費用1と方向変更の費用2を払うDijkstra。</li>
+<li><strong>予約されたセルの回避</strong>：位置×時刻の状態から、移動と待機を列挙するBFS。到着時刻に予約されたセルは通れない。</li>
+</ul>
+<p>時刻をcallbackの外で増やすと同じ状態の意味が変わるため、時刻もIDに含める。時間範囲、予約の判定、複数体のすれ違い禁止、目標の向きなどは利用者が決める。状態数の積は <code>int</code> の範囲に収まることを乗算前に確認し、必要なメモリも見積もる。</p>
+<p>8近傍なら <code>GridShape::neighbors8</code>、周期境界なら <code>wrapped_step</code> の結果を <code>emit</code> する。角抜けの可否や重複遷移の扱いは問題側で決める。探索中に変わらない暗黙グラフとして表せれば、盤面以外にも使える。</p>
+<h2 id="失敗時の状態と数値">失敗時の状態と数値</h2>
+<ul>
+<li>始点・目標ID不正は <code>out_of_range</code>、開始費用・距離上限の負数や非有限値は <code>invalid_argument</code>。探索前に検査するので、前回の正常な結果を保持する。</li>
+<li>探索中に列挙された範囲外の遷移先、不正な費用、callbackの例外、確保失敗では <code>ready()==false</code> になり、部分結果は取得できない。次の探索で再利用できる。callbackが外部へ書き込んだ内容は取り消さない。</li>
+<li>結果なしでの結果取得は <code>logic_error</code>。正常な結果がある場合の範囲外IDは <code>out_of_range</code>。<code>ready()</code> と <code>vertex_count()</code> は結果なしでも読める。</li>
+<li>0/1の検査は型変換前に行う。<code>1.000000001</code> を <code>float</code> へ丸めて1にするような入力も拒否する。</li>
+<li>整数費用へ小数を渡すと <code>invalid_argument</code>。費用の型変換や距離加算で表現範囲を超える場合は <code>overflow_error</code>。上限より遠いと判定した候補は除外するため、距離上限外の加算overflowは探索を失敗させない。ただし各辺費用自体は型に収まる必要がある。</li>
+<li>浮動小数への変換・加算は丸めを伴う。大きな整数の厳密性や、極小の追加費用が結果へ反映されることは保証しない。同点判定は型の <code>==</code> で行う。</li>
+</ul>
+<p>検査するのは実際に列挙された辺であり、未訪問領域を含めた全グラフの検証ではない。グラフ・費用・始点列は探索中に変更せず、同じ探索オブジェクトをcallback内で再実行・代入・リセットしない。<code>emit</code> はその <code>expand</code> 呼出し中だけ使い、保存しない。辺の列挙に乱数を直接消費する場合も、同一状態の遷移と費用が探索中に変わらないようにする。</p>
+<p>コピーは独立した作業配列を持つ。move後の元は頂点数0・結果なし。<code>reset</code> とコピー代入は確保失敗時に旧状態を保持する。復元した経路列は次の探索後も保持できる。暫定距離を誤用させないため、内部配列への参照は公開しない。</p>
+<h2 id="計算量と確保">計算量と確保</h2>
+<p>全頂点数をV、始点入力数をK、今回距離候補を登録した相異なる頂点数をR、実際に <code>emit</code> した辺の延べ数をEとする。Rは未確定の候補も含み、<code>settled_count()</code> とは異なる。多重辺・確定済み頂点に向かう辺もEに含む。乱択用に残った候補数を頂点ごとにd、その最大をD、復元する経路長をLとする。</p>
+<div class="table"><table>
+<tr><th>処理</th><th>時間</th><th>主な領域</th></tr>
+<tr><td>構築・reset</td><td>O(V)</td><td>距離、親、始点、世代印がO(V)</td></tr>
+<tr><td>通常の再探索開始</td><td>O(1)。始点の検査・登録は別途O(K)</td><td>既存領域を再利用</td></tr>
+<tr><td>世代番号の周回時</td><td>O(V)。約2^31回に1回</td><td>印配列を全消去</td></tr>
+<tr><td>BFS</td><td>O(K+R+E+1)</td><td>FIFOにO(R)</td></tr>
+<tr><td>0/1 BFS</td><td>O(K+R+E+1)</td><td>dequeに安全な上界としてO(R+E)</td></tr>
+<tr><td>Dijkstra</td><td>O(K+(R+E+1) log(R+E+2))</td><td>ヒープにO(R+E)</td></tr>
+<tr><td>BFS・0/1の同点乱択の追加分</td><td>全展開頂点にわたるO(Σ d log(d+1))</td><td>出辺の一時領域O(D)</td></tr>
+<tr><td>結果照会／経路復元</td><td>O(1)／O(L)</td><td>経路の戻り値O(L)</td></tr>
+</table></div>
+<p>callbackの費用は別。上の探索時間は通常の再探索についてで、構築・reset・世代番号の周回時のO(V)は別に加える。目標打切り・距離上限を使う場合、全頂点分の配列を毎回消去せず、今回触れた範囲を処理する。古い距離・親・始点は世代印で無効化し、結果APIからは見えない。</p>
+<p>世代印は仮距離と確定済みを32bitで区別する。従来の8bit確定フラグから、頂点配列の保持量は3Vバイト増える。距離・親・始点の配列サイズは変わらず、基本領域はO(V)のまま。Dijkstraでは古い距離のヒープ要素を取り出したときに捨てる。0/1のdequeも再登録を含み、容量を頂点数に固定していない。dequeは2の累乗の容量を保ち、添字の循環には剰余演算の代わりにビット演算を使う。</p>
+<p>BFSは最初の登録時に最短距離が決まり、FIFOに同じ頂点を再登録しない。この性質を使って古い候補の検査と旧距離の比較を省く。小さい費用型での桁あふれ検査は維持する。同点乱択の候補辺は計算済みの64bitキーを保持し、標準のint64_t費用では一時領域が候補1辺当たり8バイト増える。</p>
+<p>FIFO・deque・ヒープ・乱択用の出辺配列は容量を再利用する。初回と容量不足時には動的確保があり、探索法を切り替えると各作業配列の容量が残る。<code>reset</code> で領域を作り直せる。全点の単位重み4近傍だけなら、従来の <a href="#template/description/grid_search">Bfs4</a> がより小さい選択肢になる。</p>
+<p>BFS・0/1 BFSは、同点乱択がなく距離型でVを表せるとき、短い専用ループを使う。距離上限の有無は探索開始時に選び、辺ごとに未使用の設定を調べない。単位費用での候補距離は高々Vなので、この条件でだけ加算検査を省ける。小さい整数型などで保証できなければ従来の検査付き処理へ戻る。上限上の頂点でも遷移列挙・費用callback・不正IDの検査は行う。</p>
+<p>内側の処理は、配列ポインタ・世代・出発点の距離などの不変値を値として受け取る。参照を何段もたどる処理を避け、コンパイラがインライン化しやすい構造にする。公開の <code>ShortestPath</code> では遷移先IDを検査し、<code>GridSearch</code> が範囲内と保証した4近傍だけは内部専用の入口で重複検査を省く。検査を無効化する公開設定は設けない。</p>
+</article><aside><nav><a href="#template/description/shortest_path">使い方</a><a href="#template/description/reference/shortest_path" aria-current="page">API 仕様</a><a href="#template/examples/grid_state_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/examples/grid_state_minimal">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>grid_state_minimal.cpp</h1>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"grid_path.hpp"</span>
+
+<span class="keyword">#include</span> &lt;algorithm&gt;
+<span class="keyword">#include</span> &lt;iostream&gt;
+<span class="keyword">#include</span> &lt;limits&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">const</span> <span class="type">ahc::GridShape</span> shape(2, 3);
+    <span class="keyword">const</span> <span class="keyword">int</span> start = shape.id(0, 0), goal = shape.id(1, 2);
+
+    <span class="comment">// 向きで次の費用が変わる場合は、位置×4方向を独立した状態にする。</span>
+    <span class="comment">// この例は最初に右を向き、移動費用1、方向変更には追加費用2。</span>
+    <span class="type">ahc::ShortestPath</span>&lt;&gt; turns(shape.size() * 4);
+    turns.dijkstra(start * 4 + static_cast&lt;<span class="keyword">int</span>&gt;(<span class="type">ahc::Dir4</span>::Right), [&amp;](<span class="keyword">int</span> state, <span class="keyword">auto</span> emit) {
+        <span class="keyword">const</span> <span class="keyword">int</span> cell = state / 4;
+        <span class="keyword">const</span> <span class="keyword">auto</span> facing = static_cast&lt;<span class="type">ahc::Dir4</span>&gt;(state % 4);
+        <span class="keyword">for</span> (<span class="keyword">auto</span> next_direction : {<span class="type">ahc::Dir4</span>::Up, <span class="type">ahc::Dir4</span>::Right,
+                                    <span class="type">ahc::Dir4</span>::Down, <span class="type">ahc::Dir4</span>::Left}) {
+            <span class="keyword">const</span> <span class="keyword">auto</span> next = shape.step(cell, next_direction);
+            <span class="keyword">if</span> (!next) continue;
+            emit(*next * 4 + static_cast&lt;<span class="keyword">int</span>&gt;(next_direction), 1 + (next_direction != facing ? 2 : 0));
+        }
+    });
+    std::int64_t best = std::numeric_limits&lt;std::int64_t&gt;::max();
+    <span class="keyword">for</span> (<span class="keyword">int</span> direction = 0; direction &lt; 4; ++direction) {
+        <span class="keyword">const</span> <span class="keyword">auto</span> distance = turns.distance(goal * 4 + direction);
+        <span class="keyword">if</span> (distance &gt;= 0) best = std::min(best, distance);
+    }
+    std::cout &lt;&lt; <span class="literal">"turn cost: "</span> &lt;&lt; best &lt;&lt; <span class="literal">'\n'</span>;  <span class="comment">// 右・右・下で移動3＋方向変更2。</span>
+    <span class="keyword">if</span> (best != 5) <span class="keyword">return</span> 1;
+
+    <span class="comment">// 時刻別の通行禁止を扱う例。1×3の通路中央を時刻1だけ予約する。</span>
+    <span class="comment">// 「待機」も辺として列挙し、時刻を外部の可変値ではなく状態へ含める。</span>
+    <span class="keyword">const</span> <span class="type">ahc::GridShape</span> line(1, 3);
+    constexpr <span class="keyword">int</span> horizon = 4;
+    <span class="keyword">const</span> <span class="keyword">auto</span> state_id = [&amp;](<span class="keyword">int</span> time, <span class="keyword">int</span> cell) { <span class="keyword">return</span> time * line.size() + cell; };
+    <span class="type">ahc::ShortestPath</span>&lt;&gt; timed((horizon + 1) * line.size());
+    timed.bfs(state_id(0, 0), [&amp;](<span class="keyword">int</span> state, <span class="keyword">auto</span> emit) {
+        <span class="keyword">const</span> <span class="keyword">int</span> time = state / line.size(), cell = state % line.size();
+        <span class="keyword">if</span> (time == horizon) <span class="keyword">return</span>;
+        <span class="keyword">const</span> <span class="keyword">auto</span> try_next = [&amp;](<span class="keyword">int</span> next) {
+            <span class="keyword">if</span> (time + 1 == 1 &amp;&amp; next == 1) <span class="keyword">return</span>;
+            emit(state_id(time + 1, next));
+        };
+        try_next(cell);
+        line.for_each_neighbor4(cell, try_next);
+    });
+    <span class="keyword">int</span> arrival = -1;
+    <span class="keyword">for</span> (<span class="keyword">int</span> time = 0; time &lt;= horizon; ++time) {
+        <span class="keyword">if</span> (timed.reached(state_id(time, 2))) { arrival = time; break; }
+    }
+    std::cout &lt;&lt; <span class="literal">"reserved cell arrival: "</span> &lt;&lt; arrival &lt;&lt; <span class="literal">'\n'</span>;
+    <span class="keyword">if</span> (arrival != 3) <span class="keyword">return</span> 1;
+    <span class="comment">// 複数体のすれ違い禁止などは、from/to/timeを使う利用者側の判定へ加える。</span>
+}</code></pre></div>
+</article><aside><nav><a href="#template/description/shortest_path">使い方</a><a href="#template/description/reference/shortest_path">API 仕様</a><a href="#template/examples/grid_state_minimal" aria-current="page">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/search_noise">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>辺の費用にノイズを加える</h1>
+<p><code>with_edge_noise</code> は、元の費用へ非負ノイズを加えた費用関数を作ります。
+seedを変えて経路候補を作りたいときに使え、同じseed・同じ辺のノイズは呼び出す順序や回数で変わりません。</p>
+<p>例えば、複数の経路を順番に配置する探索で、毎回同じ通路ばかり使う初期解を変えたいときに使います。seedを変えて候補を作り、元の評価値で採用する候補を選びます。各回の探索中はseedを固定します。</p>
+<h2 id="まず動かす">まず動かす</h2>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+<span class="keyword">#include</span> &lt;iostream&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">auto</span> moves = <span class="type">ahc::GridMoves4</span>::from_strings({<span class="literal">"..."</span>, <span class="literal">"..."</span>});
+    <span class="type">ahc::Grid</span>&lt;<span class="keyword">int</span>&gt; costs(moves.shape(), 1);
+    <span class="type">ahc::GridSearch</span>&lt;<span class="keyword">double</span>&gt; search(moves.shape());
+
+    <span class="keyword">auto</span> cost = <span class="type">ahc::with_edge_noise</span>(<span class="type">ahc::enter_cost</span>(costs), 0.25, 123);
+    search.dijkstra_to(<span class="type">ahc::Cell</span>{0, 0}, <span class="type">ahc::Cell</span>{1, 2}, moves, cost);
+
+    std::cout &lt;&lt; search.distance(<span class="type">ahc::Cell</span>{1, 2}) &lt;&lt; <span class="literal">'\n'</span>;
+    std::cout &lt;&lt; search.directions_to(<span class="type">ahc::Cell</span>{1, 2}) &lt;&lt; <span class="literal">'\n'</span>;
+}</code></pre></div>
+<p>この例の各移動費用は <code>1 + [0, 0.25]</code> になります。
+戻り値は常にdoubleなので、探索側も <code>GridSearch&lt;double&gt;</code> または <code>ShortestPath&lt;double&gt;</code> にします。</p>
+<h2 id="設定と使い分け">設定と使い分け</h2>
+<div class="table"><table>
+<tr><th>引数</th><th>意味</th></tr>
+<tr><td><code>amplitude</code></td><td>ノイズの最大値。有限・非負で、0ならノイズなし</td></tr>
+<tr><td><code>seed</code></td><td>別のノイズを作るための値</td></tr>
+<tr><td><code>symmetric=true</code></td><td>辺の両向きでノイズだけを同じにする。既定はfalse</td></tr>
+</table></div>
+<p><strong>ノイズを加えると、元の費用での最短経路は保証されません。</strong>
+元の最短距離を保って同点だけを選び直す場合は、探索設定の <code>tie_seed</code> を使います。</p>
+<p>元の問題の評価値は、復元した経路から別に計算します。
+基礎費用は探索中に変えず、<code>enter_cost</code> で参照する盤面は費用関数を使い終わるまで保持してください。</p>
+<p>ノイズだけを取り出すには <code>ahc::EdgeNoise(amplitude, seed)</code> を使います。</p>
+<h2 id="操作ごとの計算量">操作ごとの計算量</h2>
+<div class="table"><table>
+<tr><th>操作</th><th>時間</th><th>メモリ</th></tr>
+<tr><td><code>EdgeNoise</code> の構築・設定値の取得</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td><code>noise(from, to)</code></td><td>1辺O(1)</td><td>追加O(1)、動的確保なし</td></tr>
+<tr><td><code>with_edge_noise(base_cost, ...)</code> の作成</td><td>基礎費用関数のコピー／moveの費用 + O(1)</td><td>基礎費用関数の保持分 + O(1)</td></tr>
+<tr><td>作成した費用関数の呼び出し</td><td>基礎費用の計算時間 + O(1)</td><td>ノイズ部分の追加O(1)</td></tr>
+</table></div>
+<p>辺数分のノイズ配列は作りません。探索中にE回費用を求めるなら、ノイズ生成の追加時間はO(E)です。探索全体の計算量は <a href="#template/description/grid_path@操作ごとの計算量">GridSearch</a>・<a href="#template/description/shortest_path@操作ごとの計算量">ShortestPath</a> を参照してください。seedを変えてM回探索する場合は、そのM回分の費用がかかります。</p>
+<p><a href="#template/description/reference/search_noise">API・例外・数値・参照寿命の詳細</a> を参照してください。</p>
+</article><aside><nav><a href="#template/description/search_noise" aria-current="page">使い方</a><a href="#template/description/reference/search_noise">API 仕様</a><a href="#template/examples/grid_unified_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/description/reference/search_noise">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>辺に固定ノイズを加える（詳細仕様）</h1>
+<p><a href="#template/description/search_noise">使い方ガイドへ戻る</a></p>
+<p><strong>実装済み。C++17、標準ライブラリのみ。</strong> <code>search_noise.hpp</code> は辺の両端とseedから非負ノイズを決める。同じ辺は何回呼んでも同じ値になり、探索中の費用を固定できる。</p>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+
+<span class="keyword">auto</span> moves = <span class="type">ahc::GridMoves4</span>::from_strings({<span class="literal">"..."</span>, <span class="literal">"..."</span>});
+<span class="type">ahc::Grid</span>&lt;<span class="keyword">int</span>&gt; costs(moves.shape(), 1);
+<span class="type">ahc::GridSearch</span>&lt;<span class="keyword">double</span>&gt; search(moves.shape());
+<span class="keyword">auto</span> cost = <span class="type">ahc::with_edge_noise</span>(<span class="type">ahc::enter_cost</span>(costs), 0.25, 123);
+search.dijkstra_to(<span class="type">ahc::Cell</span>{0, 0}, <span class="type">ahc::Cell</span>{1, 2}, moves, cost);</code></pre></div>
+<p>ノイズ付き費用で最短になる経路を返す。<strong>元の費用での最短距離を保ちたいなら <code>SearchOptions::tie_seed</code> を使う。</strong> 費用ノイズは遠回りも許す候補生成向けで、元の問題の評価値は復元した経路から別に求める。</p>
+<div class="table"><table>
+<tr><th>API</th><th>意味</th></tr>
+<tr><td><code>EdgeNoise(amplitude, seed, symmetric=false)</code></td><td>ノイズ関数を作る。振幅は有限の非負double</td></tr>
+<tr><td><code>noise(from, to)</code></td><td><code>[0, amplitude]</code> のdouble。呼出し順・回数に依存しない</td></tr>
+<tr><td><code>amplitude()</code> / <code>seed()</code> / <code>symmetric()</code></td><td>設定値の取得</td></tr>
+<tr><td><code>with_edge_noise(base_cost, amplitude, seed, symmetric=false)</code></td><td><code>base_cost(from,to) + noise(from,to)</code> を返す関数を作る</td></tr>
+</table></div>
+<p>振幅0ではノイズは厳密に0。通常は有向辺ごとに値を持ち、<code>symmetric=true</code> なら両向きの<strong>ノイズだけ</strong>を一致させる。基礎費用や通行条件は対称化しない。<code>EdgeNoise</code> はコピー可能で、動的な乱数生成器や辺数分の配列を持たない。固定ハッシュから53bitを取り出してスケールし、丸めによって上端の振幅と等しくなることも許す。厳密な独立乱数や経路の一様抽出は保証しない。</p>
+<p><code>base_cost</code> は算術型の有限・非負値を返す。戻り値は常にdoubleなので、ノイズ付き探索には <code>GridSearch&lt;double&gt;</code> または <code>ShortestPath&lt;double&gt;</code> を使う。大きな整数をdoubleへ変換すると正確に表せない場合があり、振幅0でも基礎費用の整数としての厳密性までは保証しない。</p>
+<p>不正な振幅・基礎費用は <code>invalid_argument</code>、doubleへの変換範囲超過や加算で非有限値になった場合は <code>overflow_error</code>。ノイズ関数自身は頂点IDの範囲を検査しない。探索側が有効なIDを渡す前提で、32bitの各IDを組み合わせて使う。</p>
+<p>関数オブジェクトは値で保持する。move専用の関数も渡せるが、その場合は <code>with_edge_noise</code> の戻り値もmove専用になる。参照キャプチャ先や <code>std::ref</code> の対象は利用者が保持する。関数自身に状態があっても、探索中の同じ辺の基礎費用は変えない。ノイズ生成はO(1)、追加メモリO(1)、確保なし。基礎費用の呼出し・関数のコピーの費用は別。</p>
+</article><aside><nav><a href="#template/description/search_noise">使い方</a><a href="#template/description/reference/search_noise" aria-current="page">API 仕様</a><a href="#template/examples/grid_unified_minimal">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<template id="template/examples/grid_unified_minimal">
+<div class="crumb"><a href="#template">テンプレート</a></div>
+<div class="reading"><article><h1>grid_unified_minimal.cpp</h1>
+<div class="code"><div><span>C++17</span><button type="button" class="copy">コピー</button></div><pre><code><span class="keyword">#include</span> <span class="literal">"ahc_grid.hpp"</span>
+
+<span class="keyword">#include</span> &lt;iostream&gt;
+
+<span class="keyword">int</span> main() {
+    <span class="keyword">auto</span> moves = <span class="type">ahc::GridMoves4</span>::from_strings({<span class="literal">"....."</span>, <span class="literal">"..#.."</span>, <span class="literal">"....."</span>});
+    <span class="keyword">const</span> <span class="type">ahc::Cell</span> start{0, 0}, goal{0, 4};
+    <span class="comment">// ノイズも使うため距離をdoubleで持つ。整数費用だけならGridSearch&lt;&gt;でよい。</span>
+    <span class="type">ahc::GridSearch</span>&lt;<span class="keyword">double</span>&gt; search(moves.shape());
+    <span class="type">ahc::GridSearch</span>&lt;<span class="keyword">double</span>&gt;::RunOptions options;
+
+    <span class="comment">// 設定を省略した場合はBFS。各移動の費用は1。</span>
+    search.run_to(start, goal, moves);
+    std::cout &lt;&lt; <span class="literal">"BFS: "</span> &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="type">ahc::Grid</span>&lt;<span class="keyword">int</span>&gt; cost(moves.shape(), 0);
+    cost(0, 2) = 1;
+    options.algorithm = <span class="type">ahc::SearchAlgorithm</span>::ZeroOneBfs;
+    search.run_to(start, goal, moves, options, <span class="type">ahc::enter_cost</span>(cost));
+    std::cout &lt;&lt; <span class="literal">"0/1: "</span> &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">'\n'</span>;
+
+    cost.fill(1);
+    cost(0, 2) = 9;
+    options.algorithm = <span class="type">ahc::SearchAlgorithm</span>::Dijkstra;
+    search.run_to(start, goal, moves, options, <span class="type">ahc::enter_cost</span>(cost));
+    std::cout &lt;&lt; <span class="literal">"weighted: "</span> &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="comment">// 費用へ固定ノイズを足す。seedを変えると別の経路候補を作れる。</span>
+    options.noise = <span class="type">ahc::NoiseOptions</span>{0.2, 42};
+    search.run_to(start, goal, moves, options, <span class="type">ahc::enter_cost</span>(cost));
+    std::cout &lt;&lt; <span class="literal">"noisy: "</span> &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">' '</span>
+              &lt;&lt; search.directions_to(goal) &lt;&lt; <span class="literal">'\n'</span>;
+
+    <span class="comment">// 元の最短距離を保ちたい場合はtie_seedを使う。</span>
+    options = {};
+    options.tie_seed = 42;
+    search.run_to(start, goal, moves, options);
+    std::cout &lt;&lt; <span class="literal">"random shortest: "</span> &lt;&lt; search.distance(goal) &lt;&lt; <span class="literal">'\n'</span>;
+}</code></pre></div>
+</article><aside><nav><a href="#template/description/search_noise">使い方</a><a href="#template/description/reference/search_noise">API 仕様</a><a href="#template/examples/grid_unified_minimal" aria-current="page">使用例</a><a href="#template/README">導入手順</a><a href="#template/examples/README">使用例一覧</a><a href="#template/description/reference/README">API 一覧</a><a href="#template/src/README">ヘッダの依存関係</a></nav><details class="toc" hidden><summary>このページの内容</summary></details></aside></div>
+</template>
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const reader = byId("reader");
+const indexes = document.querySelectorAll(".index");
+const home = document.body.dataset.home;
+const bookTitle = document.title;
+const positions = new Map();
+let current = "";
+
+function buildToc(key) {
+  const toc = reader.querySelector(".toc");
+  if (!toc) return;
+  const headings = reader.querySelectorAll("article h2");
+  if (!headings.length) return;
+  toc.hidden = false;
+  toc.open = matchMedia("(min-width: 851px)").matches;
+  for (const h of headings) {
+    const link = document.createElement("a");
+    link.textContent = h.textContent;
+    link.href = "#" + key + "@" + h.id;
+    toc.append(link);
+  }
+}
+
+function navigate() {
+  let route;
+  try {
+    route = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    route = "";
+  }
+  let [key, anchor] = route.split("@");
+  if (!key || !byId(key)?.matches("template, .index")) key = home;
+  const source = byId(key);
+  const isIndex = source.matches(".index");
+  if (current !== key) {
+    if (byId(current)?.matches(".index")) positions.set(current, scrollY);
+    for (const index of indexes) index.hidden = index !== source;
+    reader.hidden = isIndex;
+    reader.replaceChildren();
+    if (!isIndex) {
+      reader.append(source.content.cloneNode(true));
+      buildToc(key);
+    }
+    for (const a of document.querySelectorAll("header nav a")) {
+      if (a.hash === "#" + key.split("/")[0]) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    }
+    current = key;
+    const view = isIndex ? source : reader;
+    document.title = view.querySelector("h1").textContent + " · " + bookTitle;
+    view.tabIndex = -1;
+    view.focus({preventScroll: true});
+  }
+  if (anchor && reader.contains(byId(anchor))) byId(anchor).scrollIntoView();
+  else window.scrollTo(0, positions.get(key) || 0);
+}
+
+function normalize(text) {
+  return text.normalize("NFKC").toLowerCase();
+}
+
+function searchable(index, filter) {
+  const input = index.querySelector("input[type=search]");
+  const update = () => filter(normalize(input.value).trim().split(/\s+/));
+  input.addEventListener("input", update);
+  index.querySelector(".empty button").addEventListener("click", () => {
+    input.value = "";
+    update();
+    input.focus();
+  });
+  return update;
+}
+
+const library = byId("template");
+const cards = Array.from(library.querySelectorAll(".card"), card => {
+  const docs = [...card.querySelectorAll("a")].map(a => a.hash.slice(1).split("@")[0]);
+  const content = [...new Set(docs)].map(id => byId(id).content.textContent).join(" ");
+  const names = normalize(card.querySelector("code").textContent + " " + card.dataset.key).split(/\s+/);
+  const summary = normalize(card.textContent);
+  return {card, names, summary, text: summary + " " + names.join(" ") + " " + normalize(content)};
+});
+searchable(library, words => {
+  const rank = ({names, summary}) => words.reduce((score, word) =>
+    score + (names.includes(word) ? 2 : Number(summary.includes(word))), 0);
+  // API 名と用途の一致を優先し、本文だけで言及する部品も後ろに残す。
+  for (const {card, text} of [...cards].sort((a, b) => rank(b) - rank(a))) {
+    card.hidden = !words.every(word => text.includes(word));
+    card.parentElement.append(card);
+  }
+  library.querySelector(".empty").hidden = cards.some(({card}) => !card.hidden);
+});
+
+reader.addEventListener("click", async event => {
+  const button = event.target.closest(".copy");
+  if (!button) return;
+  const code = button.closest(".code").querySelector("code");
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    button.textContent = "コピーしました";
+  } catch {
+    getSelection().selectAllChildren(code);
+    button.textContent = "選択中 · 手動でコピー";
+  }
+  setTimeout(() => { button.textContent = "コピー"; }, 2200);
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey) return;
+  const input = document.querySelector(".index:not([hidden]) input[type=search]");
+  if (input && document.activeElement !== input) {
+    event.preventDefault();
+    input.focus();
+  }
+});
+
+const theme = byId("theme");
+function setTheme(mode) {
+  document.documentElement.dataset.theme = mode;
+  theme.querySelector("use").setAttribute("href", mode === "dark" ? "#sun" : "#moon");
+}
+let initial = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+try { initial = localStorage.getItem("ahc-theme") || initial; } catch {}
+setTheme(initial);
+theme.addEventListener("click", () => {
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  try { localStorage.setItem("ahc-theme", document.documentElement.dataset.theme); } catch {}
+});
+
+const topLink = document.querySelector(".to-top");
+topLink.addEventListener("click", event => {
+  event.preventDefault();
+  window.scrollTo(0, 0);
+});
+window.addEventListener("scroll", () => { topLink.hidden = scrollY < 600; }, {passive: true});
+history.scrollRestoration = "manual";
+window.addEventListener("hashchange", navigate);
+navigate();
+</script>
+</body>
+</html>
