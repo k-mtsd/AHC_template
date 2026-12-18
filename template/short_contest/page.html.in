@@ -37,7 +37,7 @@ h1,h2,h3,b,strong { color: var(--title); }
 h1,h2,h3 { line-height: 1.48; margin: 0; letter-spacing: -.02em; }
 h2,h3 { scroll-margin-top: calc(var(--bar) + 16px); }
 h2:target,h3:target { color: var(--blue); }
-.wrap { width: min(1160px,91%); margin-inline: auto; }
+.wrap { width: min(1260px,92%); margin-inline: auto; }
 header { border-bottom: 1px solid var(--line); background: var(--paper); position: sticky; top: 0; z-index: 2; }
 header .wrap, .brand { display: flex; align-items: center; }
 header .wrap { height: var(--bar); gap: 22px; }
@@ -45,18 +45,27 @@ header .wrap { height: var(--bar); gap: 22px; }
 .brand:hover { text-decoration: none; }
 header .wrap > span { border-left: 1px solid var(--line); padding-left: 22px; color: var(--note); font-size: 14px; }
 header a:last-child { font-size: 14px; margin-left: auto; font-weight: 600; }
-main { display: grid; grid-template-columns: minmax(0,1fr) 224px; gap: clamp(32px,5vw,76px); padding: 44px 0 90px; }
+main { display: grid; grid-template-columns: minmax(0,1fr) 226px; gap: clamp(28px,4vw,58px); padding: 36px 0 90px; }
 nav { position: sticky; top: calc(var(--bar) + 30px); align-self: start; max-height: calc(100vh - var(--bar) - 50px); overflow: auto; font-size: 13px; }
 nav b { display: block; margin-bottom: 10px; padding-left: 12px; }
-nav a { display: block; padding: 6px 12px; border-left: 2px solid var(--line); color: var(--note); }
+nav a { display: block; padding: 5px 12px; border-left: 2px solid var(--line); color: var(--note); }
 nav a:hover, nav a[aria-current] { color: var(--blue); background: var(--tint); border-color: var(--blue); text-decoration: none; }
 nav a[aria-current] { font-weight: bold; }
 .kicker { font: bold 12px var(--mono); letter-spacing: .13em; color: var(--blue); margin-bottom: 10px; }
 .kicker::before { content: ""; display: inline-block; height: 2px; width: 22px; margin: 0 9px 3px 0; background: var(--blue); }
 h1 { font-size: clamp(24px, 2.7vw, 36px); }
 h1 + p { margin: 12px 0 16px; }
-h1 + p + p { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; font-weight: 600; }
-h1 + p + p a { display: inline-block; }
+.shortcuts { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; font-weight: 600; }
+.shortcuts a { display: inline-block; }
+.shortcuts:not(h1 + p + p) { gap: 7px; margin-block: 14px; }
+.shortcuts:not(h1 + p + p) a { border-radius: 6px; padding: 4px 11px; background: var(--tint); font-size: 13px; }
+.filter { display: flex; align-items: center; gap: 14px; font-size: 14px; margin-top: 18px; }
+.filter input {
+  font: inherit; flex: 1; min-width: 0; padding: 7px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--title);
+}
+.filter span { color: var(--note); font-variant-numeric: tabular-nums; }
+.filter + .shortcuts + h3 { margin-top: 1.4em; }
 article { counter-reset: chapters; }
 h2 { counter-increment: chapters; margin: 2.3em 0 .8em; padding-bottom: .38em; border-bottom: 1px solid var(--line); font-size: 23px; }
 h2:first-of-type { margin-top: 1.4em; }
@@ -78,8 +87,18 @@ th + th,td + td { border-left: 1px solid var(--line); }
 td a { font-weight: 600; }
 tbody tr:hover { background: var(--light); }
 @media (min-width: 681px) {
-  :is(h2:first-of-type + p + .sheet, details) :is(td,th):first-child { width: 54%; }
-  :is(h2:first-of-type + p + .sheet, details) :is(td,th) + :is(td,th) { width: 23%; }
+  .questions :is(td,th):first-child { width: 54%; }
+  .questions :is(td,th) + :is(td,th) { width: 23%; }
+  .methods :is(td,th):first-child { width: 17%; }
+  .methods :is(td,th):nth-child(2) { width: 25%; }
+  .methods :is(td,th):nth-child(3) { width: 32%; }
+  .methods :is(td,th):last-child { width: 26%; }
+}
+.methods td:nth-child(3) strong { color: var(--blue); }
+.methods td:first-child, .cases td:first-child { background: var(--light); }
+.costs :is(th,td) { width: 25%; }
+@media screen {
+  .excluded { display: none !important; }
 }
 details { margin-bottom: 1.2em; }
 summary { padding: 9px 0; font-weight: 600; font-size: 14px; }
@@ -99,7 +118,7 @@ summary { padding: 9px 0; font-weight: 600; font-size: 14px; }
 }
 .choices button:first-child,.choices a { background: #3059df; color: white; border-color: #3059df; }
 .choices > :hover { box-shadow: 0 0 0 2px var(--trace); text-decoration: none; }
-@media (max-width: 930px) {
+@media (max-width: 1070px) {
   nav { display: none; }
   main { display: block; padding-top: 28px; }
 }
@@ -109,8 +128,11 @@ summary { padding: 9px 0; font-weight: 600; font-size: 14px; }
   .brand { font-size: 17px; gap: 7px; }
   header .wrap > span, .prompt svg { display: none; }
   header a:last-child { font-size: 13px; }
-  h1 + p + p { display: grid; grid-template-columns: repeat(2,1fr); gap: 7px; }
+  h1 + p + p.shortcuts { display: grid; grid-template-columns: repeat(2,1fr); gap: 7px; }
   h1 + p + p a { font-size: 13px; text-align: center; border: 1px solid var(--line); border-radius: 7px; padding: 5px 0; }
+  .shortcuts:not(h1 + p + p) a { font-size: 12px; padding-inline: 8px; }
+  .filter { font-size: 13px; gap: 8px; flex-wrap: wrap; }
+  .filter input { padding-inline: 8px; flex-basis: 68%; }
   h2 { font-size: 20px; }
   h3 { font-size: 17px; }
   .prompt { display: block; }
@@ -118,19 +140,20 @@ summary { padding: 9px 0; font-weight: 600; font-size: 14px; }
   .question { font-size: 17px; }
   .choices button { flex: 1; }
   .choices a, .choices .follow { flex-basis: 100%; }
-  table,tbody,tr,td { display: block; }
-  thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  article table tbody tr td:nth-child(n) { display: block; width: 100%; border: 0; padding: 8px 13px; }
-  article table tbody tr td:first-child { background: var(--light); padding-block: 12px; }
+  .sheet:not(.costs) :is(table,tbody,tr,td) { display: block; }
+  .sheet:not(.costs) thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .sheet:not(.costs) tr td:nth-child(n) { width: 100%; border: 0; padding: 8px 13px; }
+  .sheet:not(.costs) tr td:first-child { background: var(--light); padding-block: 12px; }
+  .costs :is(td,th) { padding: 7px 4px; text-align: center; }
   tr + tr { border-top: 1px solid var(--line); }
-  td + td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--note); }
+  .sheet:not(.costs) td + td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--note); }
 }
 @media print {
   :root { color-scheme: light; --title: #111; --text: #111; --paper: white; --blue: #163992; --light: white; --line: #ccc; }
   main { display: block; padding: 0; }
   body { font-size: 10pt; line-height: 1.65; }
   .wrap { width: 100%; }
-  header,nav,.chooser,summary { display: none; }
+  header,nav,.chooser,summary,.filter { display: none; }
   h2,h3 { break-after: avoid; }
   table { font-size: 9pt; }
   tr,li { break-inside: avoid; }
@@ -147,7 +170,7 @@ summary { padding: 9px 0; font-weight: 600; font-size: 14px; }
 <circle cx="8" cy="23" r="2.7" fill="white"/><circle cx="24" cy="9" r="2.7" fill="#ffca67"/>
 </svg>AHC Template</a>
 <span>解法の選び方</span>
-<a href="#方針を選ぶ">方針を選ぶ ↓</a>
+<a href="#手法一覧">手法一覧へ</a>
 </div></header>
 <main class="wrap">
 <article>
@@ -177,8 +200,67 @@ summary { padding: 9px 0; font-weight: 600; font-size: 14px; }
 <script>
 "use strict";
 
+// 同じ表を GitHub ではそのまま、ブラウザでは条件や手法名で絞って読めるようにする。
+function addFilter(kind, placeholder) {
+  const normalize = s => s.normalize("NFKC").toLowerCase();
+  const groups = Array.from(document.querySelectorAll(".sheet." + kind), table => {
+    const title = table.previousElementSibling;
+    const rows = Array.from(table.querySelectorAll("tbody tr"), row =>
+      ({row, text: normalize(title.textContent + " " + row.textContent)}));
+    return {table, title, rows};
+  });
+  const shortcuts = groups[0].title.previousElementSibling;
+  const controls = document.createElement("div");
+  controls.className = "filter";
+  const input = document.createElement("input");
+  input.type = "search";
+  input.placeholder = placeholder;
+  input.setAttribute("aria-label", placeholder);
+  const count = document.createElement("span");
+  count.setAttribute("role", "status");
+  const reset = document.createElement("button");
+  reset.textContent = "全件表示";
+  controls.append(input, count, reset);
+  shortcuts.before(controls);
+  const total = groups.reduce((n,g) => n + g.rows.length, 0);
+  function update() {
+    const words = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+    let hits = 0;
+    for (const {title, table, rows} of groups) {
+      const before = hits;
+      for (const {row, text} of rows) {
+        const show = words.every(w => text.includes(w));
+        row.classList.toggle("excluded", !show);
+        if (show) hits++;
+      }
+      title.classList.toggle("excluded", before === hits);
+      table.classList.toggle("excluded", before === hits);
+    }
+    count.textContent = hits + " / " + total + " 件";
+    reset.hidden = !words.length;
+  }
+  function clear() {
+    input.value = "";
+    update();
+  }
+  input.oninput = update;
+  reset.onclick = () => { clear(); input.focus(); };
+  // 指定した章へ移動するときは絞り込みで見出しが隠れないようにする。
+  shortcuts.addEventListener("click", e => { if (e.target.closest("a")) clear(); });
+  window.addEventListener("hashchange", () => {
+    const target = document.querySelector("h3:target");
+    if (groups.some(g => g.title === target) && target.classList.contains("excluded")) {
+      clear();
+      target.scrollIntoView();
+    }
+  });
+  update();
+}
+addFilter("methods", "手法・条件で検索　例：締切、焼きなまし");
+addFilter("cases", "問題の特徴で検索　例：運搬、連結");
+
 // 本文の分岐表と、リンク先の冒頭の説明が選択画面の原稿を兼ねる。
-const sheet = document.querySelector("article .sheet");
+const sheet = document.querySelector(".questions");
 const questions = new Map();
 for (const row of sheet.querySelectorAll("tbody tr")) {
   const [q, yes, no] = row.cells;

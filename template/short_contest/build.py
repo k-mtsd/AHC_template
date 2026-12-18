@@ -27,7 +27,8 @@ def table(lines):
     for row in rows[2:]:
         cells = "".join(f'<td data-label="{escape(t)}">{inline(s)}</td>' for t, s in zip(titles, row))
         body.append(f"<tr>{cells}</tr>")
-    return ('<div class="sheet"><table><thead><tr>' + head +
+    kinds = {"採用する条件": " methods", "はい": " questions", "初めに試す方針": " cases", "次が A": " costs"}
+    return (f'<div class="sheet{kinds.get(titles[1], "")}"><table><thead><tr>' + head +
             "</tr></thead><tbody>\n" + "\n".join(body) + "\n</tbody></table></div>")
 
 
@@ -55,8 +56,10 @@ def render(markdown):
             tag = "ul" if block.startswith("-") else "ol"
             items = [inline(line.split(" ", 1)[1]) for line in lines]
             body.append(f"<{tag}><li>" + "</li>\n<li>".join(items) + f"</li></{tag}>")
+        elif " ｜ " in block:
+            body.append('<p class="shortcuts">' + inline(block.replace(' ｜ ', ' ')) + '</p>')
         else:
-            body.append(f"<p>{inline(block.replace(' ｜ ', ' '))}</p>")
+            body.append(f"<p>{inline(block)}</p>")
 
     html = "\n".join(body)
     if re.search(r"\]\(|\*\*|`", html):
