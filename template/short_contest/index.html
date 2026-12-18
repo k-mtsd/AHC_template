@@ -1,0 +1,496 @@
+<!doctype html>
+<!-- README.md と page.html.in から build.py で生成 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>短期AHCの作戦ガイド · AHC Template</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fff; --title: #152542; --text: #34445e; --note: #5a6c86;
+  --line: #d8e1ed; --light: #f5f8fc; --blue: #264ed8; --tint: #eef4ff;
+  --trace: #a1b7e6; --accent: #ef8836; --bar: 64px;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #101828; --title: #eff4ff; --text: #d1dbeb; --note: #9fb0c9;
+    --line: #303e54; --light: #182439; --blue: #96b4ff; --tint: #1b2c4f;
+    --trace: #4b6590; --accent: #ffb36b;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--text); overflow-wrap: anywhere;
+  font: 16px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+}
+a { text-decoration: none; color: var(--blue); }
+a:hover { text-decoration: underline; text-underline-offset: .24em; }
+button, summary { cursor: pointer; font: inherit; color: var(--blue); }
+button { background: none; border: 0; padding: 0; }
+button:disabled { cursor: default; opacity: .43; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+h1,h2,h3,b,strong { color: var(--title); }
+h1,h2,h3 { line-height: 1.48; margin: 0; letter-spacing: -.02em; }
+h2,h3 { scroll-margin-top: calc(var(--bar) + 16px); }
+h2:target,h3:target { color: var(--blue); }
+.wrap { width: min(1160px,91%); margin-inline: auto; }
+header { border-bottom: 1px solid var(--line); background: var(--paper); position: sticky; top: 0; z-index: 2; }
+header .wrap, .brand { display: flex; align-items: center; }
+header .wrap { height: var(--bar); gap: 22px; }
+.brand { font: bold 20px Arial,sans-serif; letter-spacing: -.04em; gap: 10px; color: var(--title); }
+.brand:hover { text-decoration: none; }
+header .wrap > span { border-left: 1px solid var(--line); padding-left: 22px; color: var(--note); font-size: 14px; }
+header a:last-child { font-size: 14px; margin-left: auto; font-weight: 600; }
+main { display: grid; grid-template-columns: minmax(0,1fr) 224px; gap: clamp(32px,5vw,76px); padding: 44px 0 90px; }
+nav { position: sticky; top: calc(var(--bar) + 30px); align-self: start; max-height: calc(100vh - var(--bar) - 50px); overflow: auto; font-size: 13px; }
+nav b { display: block; margin-bottom: 10px; padding-left: 12px; }
+nav a { display: block; padding: 6px 12px; border-left: 2px solid var(--line); color: var(--note); }
+nav a:hover, nav a[aria-current] { color: var(--blue); background: var(--tint); border-color: var(--blue); text-decoration: none; }
+nav a[aria-current] { font-weight: bold; }
+.kicker { font: bold 12px var(--mono); letter-spacing: .13em; color: var(--blue); margin-bottom: 10px; }
+.kicker::before { content: ""; display: inline-block; height: 2px; width: 22px; margin: 0 9px 3px 0; background: var(--blue); }
+h1 { font-size: clamp(24px, 2.7vw, 36px); }
+h1 + p { margin: 12px 0 16px; }
+h1 + p + p { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; font-weight: 600; }
+h1 + p + p a { display: inline-block; }
+article { counter-reset: chapters; }
+h2 { counter-increment: chapters; margin: 2.3em 0 .8em; padding-bottom: .38em; border-bottom: 1px solid var(--line); font-size: 23px; }
+h2:first-of-type { margin-top: 1.4em; }
+h2::before { content: counter(chapters,decimal-leading-zero); color: var(--blue); font: bold .72em var(--mono); margin-right: .75em; vertical-align: .08em; }
+h3 { border-left: 3px solid var(--blue); padding-left: 12px; margin: 2em 0 .75em; font-size: 18px; }
+p,ol,ul,.sheet { margin: 0 0 1.1em; }
+ol,ul { padding-left: 1.5em; }
+li { margin: .46em 0; }
+li::marker { color: var(--blue); font-weight: 600; }
+code { font: .91em var(--mono); padding: .12em .32em; color: var(--title); background: var(--light); border-radius: 4px; }
+.sheet { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; line-height: 1.72; }
+th,td { width: 36%; padding: 12px 14px; vertical-align: top; }
+th:first-child,td:first-child { width: 28%; }
+th { background: var(--light); color: var(--title); }
+td { border-top: 1px solid var(--line); }
+td:first-child { color: var(--title); font-weight: 600; }
+th + th,td + td { border-left: 1px solid var(--line); }
+td a { font-weight: 600; }
+tbody tr:hover { background: var(--light); }
+@media (min-width: 681px) {
+  :is(h2:first-of-type + p + .sheet, details) :is(td,th):first-child { width: 54%; }
+  :is(h2:first-of-type + p + .sheet, details) :is(td,th) + :is(td,th) { width: 23%; }
+}
+details { margin-bottom: 1.2em; }
+summary { padding: 9px 0; font-weight: 600; font-size: 14px; }
+.chooser { background: var(--tint); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; scroll-margin: calc(var(--bar) + 10px) 0 12px; }
+.controls { display: flex; gap: 18px; font-size: 13px; align-items: center; }
+.controls span { color: var(--blue); font: bold 14px var(--mono); margin-right: auto; }
+.prompt { display: grid; grid-template-columns: minmax(0,1fr) 30%; gap: 24px; align-items: center; }
+.prompt svg { width: 100%; }
+.question { font-size: 20px; margin: 12px 0 16px; font-weight: bold; line-height: 1.6; color: var(--title); text-wrap: balance; }
+.explain { font-size: 14px; line-height: 1.8; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.previous { font-size: 13px; line-height: 1.8; display: flex; flex-wrap: wrap; gap: 0 14px; }
+.previous a::before { content: "✓ "; }
+.choices button, .choices a {
+  background: var(--paper); color: var(--blue); min-width: 106px; padding: 8px 20px;
+  border: 1px solid var(--trace); font-size: 14px; border-radius: 8px; font-weight: 600; text-align: center;
+}
+.choices button:first-child,.choices a { background: #3059df; color: white; border-color: #3059df; }
+.choices > :hover { box-shadow: 0 0 0 2px var(--trace); text-decoration: none; }
+@media (max-width: 930px) {
+  nav { display: none; }
+  main { display: block; padding-top: 28px; }
+}
+@media screen and (max-width: 680px) {
+  :root { --bar: 56px; }
+  body { font-size: 15px; line-height: 1.84; }
+  .brand { font-size: 17px; gap: 7px; }
+  header .wrap > span, .prompt svg { display: none; }
+  header a:last-child { font-size: 13px; }
+  h1 + p + p { display: grid; grid-template-columns: repeat(2,1fr); gap: 7px; }
+  h1 + p + p a { font-size: 13px; text-align: center; border: 1px solid var(--line); border-radius: 7px; padding: 5px 0; }
+  h2 { font-size: 20px; }
+  h3 { font-size: 17px; }
+  .prompt { display: block; }
+  .chooser { padding: 15px; }
+  .question { font-size: 17px; }
+  .choices button { flex: 1; }
+  .choices a, .choices .follow { flex-basis: 100%; }
+  table,tbody,tr,td { display: block; }
+  thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  article table tbody tr td:nth-child(n) { display: block; width: 100%; border: 0; padding: 8px 13px; }
+  article table tbody tr td:first-child { background: var(--light); padding-block: 12px; }
+  tr + tr { border-top: 1px solid var(--line); }
+  td + td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--note); }
+}
+@media print {
+  :root { color-scheme: light; --title: #111; --text: #111; --paper: white; --blue: #163992; --light: white; --line: #ccc; }
+  main { display: block; padding: 0; }
+  body { font-size: 10pt; line-height: 1.65; }
+  .wrap { width: 100%; }
+  header,nav,.chooser,summary { display: none; }
+  h2,h3 { break-after: avoid; }
+  table { font-size: 9pt; }
+  tr,li { break-inside: avoid; }
+  .sheet { overflow: visible; }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+<rect width="32" height="32" rx="8" fill="#3059df"/>
+<path d="M8 23v-9h8v8h8V9" fill="none" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="8" cy="23" r="2.7" fill="white"/><circle cx="24" cy="9" r="2.7" fill="#ffca67"/>
+</svg>AHC Template</a>
+<span>解法の選び方</span>
+<a href="#方針を選ぶ">方針を選ぶ ↓</a>
+</div></header>
+<main class="wrap">
+<article>
+<div class="kicker">SHORT CONTEST</div>
+<h1>短期AHCの作戦ガイド</h1>
+<p><strong>最初に考えるのは「何を動かし、残りをどう埋めるか」。</strong> 同じ盤面問題でも、境界を動かせるなら局所探索、左から置くと列が確定するならビームサーチ、次の列に渡す情報が少なければ動的計画法が候補になる。</p>
+<p><a href="#問題の形から引く">問題の形から引く</a> <a href="#同じ題材で比べる">同じ題材で比べる</a> <a href="#二つの方針で迷ったら">二つの方針で迷ったら</a> <a href="#伸びない原因を探す">伸びない原因を探す</a></p>
+<h2 id="方針を選ぶ">方針を選ぶ</h2>
+<p>Q1 から「はい」「いいえ」をたどり、最初に試す方針を選ぶ。評価方法が決まったら、候補の作り方まで続けて選べる。</p>
+<div class="sheet"><table><thead><tr><th scope="col">問い</th><th scope="col">はい</th><th scope="col">いいえ</th></tr></thead><tbody>
+<tr><td data-label="問い">Q1　途中で新しい情報が届き、それを見て次の手を変えられるか</td><td data-label="はい">Q2</td><td data-label="いいえ">Q3</td></tr>
+<tr><td data-label="問い">Q2　観測を重ねると、次の判断にも使える未知の値を絞れるか</td><td data-label="はい"><a href="#推定と行動">推定と行動</a></td><td data-label="いいえ"><a href="#先読み">先読み</a></td></tr>
+<tr><td data-label="問い">Q3　同じ出力でも、確率的に違う結果が起こるか</td><td data-label="はい"><a href="#確率分布と標本評価">確率分布と標本評価</a></td><td data-label="いいえ">Q4</td></tr>
+<tr><td data-label="問い">Q4　過去を少数の状態にまとめられ、全状態の遷移を調べ切れるか</td><td data-label="はい"><a href="#動的計画法">動的計画法</a></td><td data-label="いいえ">Q5</td></tr>
+<tr><td data-label="問い">Q5　順番や担当など一種類の決定を固定すると、残りを効率よく解けるか</td><td data-label="はい"><a href="#外側の探索と内側の最適化">外側の探索と内側の最適化</a></td><td data-label="いいえ">Q6</td></tr>
+<tr><td data-label="問い">Q6　完成解を作れて、少数の変更で別の合法な解へ安く移れるか</td><td data-label="はい"><a href="#山登りと焼きなまし">山登りと焼きなまし</a></td><td data-label="いいえ">Q7</td></tr>
+<tr><td data-label="問い">Q7　完成解の大半を固定したまま、一部分をまとめて作り直せるか</td><td data-label="はい"><a href="#破壊と修復">破壊と修復</a></td><td data-label="いいえ">Q8</td></tr>
+<tr><td data-label="問い">Q8　途中の候補を同じ進み具合で比べられ、先に残す候補を絞れるか</td><td data-label="はい"><a href="#ビームサーチ">ビームサーチ</a></td><td data-label="いいえ">Q9</td></tr>
+<tr><td data-label="問い">Q9　優先順や閾値を与えると、簡単な規則で最後まで何度も作れるか</td><td data-label="はい"><a href="#決定を変えて再構築">決定を変えて再構築</a></td><td data-label="いいえ"><a href="#構成と貪欲法">構成と貪欲法</a></td></tr>
+</tbody></table></div>
+<p><strong>組み合わせ方。</strong> Q3 で確率的な結果の評価方法を決めたら、Q4 から出力の作り方を選ぶ。Q5 で内側の解法が決まったら、Q6 から外側の探索を選ぶ。たとえば、訪問順を焼きなましで変えながら、順序に合わせて各地点の入口をDPで選び直せる。</p>
+<p>全体が最短路や割当などの既知の問題にそのまま落ちるなら、<a href="#内側の解法一覧">内側の解法一覧</a>から直接解く。入力が十分に小さいなら全列挙も試す。小さい入力を厳密に解けると、探索が落としている解の形を調べられる。</p>
+<h2 id="問題の形から引く">問題の形から引く</h2>
+<p>手法が同じでも、何を一手とするかで到達できる解が変わる。「方針を変える手掛かり」では、第一候補が苦手な状況を見抜くための問いを挙げる。</p>
+<div class="sheet"><table><thead><tr><th scope="col">問題の特徴</th><th scope="col">最初に持つ状態と操作</th><th scope="col">方針を変える手掛かり</th></tr></thead><tbody>
+<tr><td data-label="問題の特徴">巡回・訪問順・立ち寄り先の選択</td><td data-label="最初に持つ状態と操作"><a href="#山登りと焼きなまし">順列</a>を持ち、1点を抜いて別の隙間へ挿す。訪問先を選べるなら採用と不採用も交換する</td><td data-label="方針を変える手掛かり">遠回りは訪問順が原因か、訪問先を固定したことが原因か</td></tr>
+<tr><td data-label="問題の特徴">グループ分け・定員・担当</td><td data-label="最初に持つ状態と操作"><a href="#破壊と修復">所属の交換</a>から始め、2組を混ぜて再分配する</td><td data-label="方針を変える手掛かり">組の中で費用が独立なら、割当をまとめて解けないか</td></tr>
+<tr><td data-label="問題の特徴">時刻・締切・資源の取り合い</td><td data-label="最初に持つ状態と操作"><a href="#決定を変えて再構築">優先順</a>から空き枠へ割り当てる。遅れた仕事を前へ動かす</td><td data-label="方針を変える手掛かり">待機して資源を空ける必要があるか。常に最早開始でよいか</td></tr>
+<tr><td data-label="問題の特徴">塗り分け・領域・周長</td><td data-label="最初に持つ状態と操作"><a href="#山登りと焼きなまし">境界セル</a>だけを候補にして追加・削除する</td><td data-label="方針を変える手掛かり">細い通路を動かすために、先に別の通路を作る必要があるか</td></tr>
+<tr><td data-label="問題の特徴">図形の配置・詰め込み</td><td data-label="最初に持つ状態と操作"><a href="#決定を変えて再構築">順序と向き</a>を持ち、一定の方向へ寄せて配置する</td><td data-label="方針を変える手掛かり">空間は余っているのに断片化しているか。周辺をまとめて敷き直せるか</td></tr>
+<tr><td data-label="問題の特徴">格子を一方向に埋める</td><td data-label="最初に持つ状態と操作"><a href="#動的計画法">境界の状態</a>を列挙し、最後に触れたマスを確定する</td><td data-label="方針を変える手掛かり">境界の種類が多すぎるなら、どの進捗でビームを分けるか</td></tr>
+<tr><td data-label="問題の特徴">ネットワーク・設備配置</td><td data-label="最初に持つ状態と操作"><a href="#外側の探索と内側の最適化">使用する拠点の集合</a>を動かし、接続や担当を再計算する</td><td data-label="方針を変える手掛かり">共同利用する辺や容量があり、各点を独立に結ぶと損をしないか</td></tr>
+<tr><td data-label="問題の特徴">木・順序制約・入れ子</td><td data-label="最初に持つ状態と操作"><a href="#構造を保つ表現">親と子の順</a>を持ち、部分木を付け替える</td><td data-label="方針を変える手掛かり">親変更で循環しないか。木で表せない交差を許すと何が得か</td></tr>
+<tr><td data-label="問題の特徴">複数人の同時行動</td><td data-label="最初に持つ状態と操作"><a href="#破壊と修復">一人分の経路</a>を外し、他の経路を時間別の障害物として引き直す</td><td data-label="方針を変える手掛かり">譲り合いが必要なら、衝突した二人を同時に引き直せないか</td></tr>
+<tr><td data-label="問題の特徴">長い操作列・不可逆な選択</td><td data-label="最初に持つ状態と操作"><a href="#ビームサーチ">意味のある一区切り</a>までを一手にし、結果の異なる候補を残す</td><td data-label="方針を変える手掛かり">中間順位と完走後の順位が逆転するか。最後まで再生した方が安いか</td></tr>
+<tr><td data-label="問題の特徴">指示をまとめて渡し、結果は確率的</td><td data-label="最初に持つ状態と操作"><a href="#確率分布と標本評価">確率分布</a>を更新し、指示の変更を期待値で比較する</td><td data-label="方針を変える手掛かり">分布を小さく保てるか。履歴を省くと結果が変わるか</td></tr>
+<tr><td data-label="問題の特徴">その場で選択し、後から需要が届く</td><td data-label="最初に持つ状態と操作"><a href="#先読み">先読み</a>で同じ需要列を各候補に与える</td><td data-label="方針を変える手掛かり">将来の仮定を変えても同じ手が勝つか。先読みを省ける場面はあるか</td></tr>
+<tr><td data-label="問題の特徴">観測回数に上限がある</td><td data-label="最初に持つ状態と操作"><a href="#推定と行動">仮説の集合</a>を持ち、仮説によって最善手が割れる箇所を測る</td><td data-label="方針を変える手掛かり">推定値が変わっても出す答えが変わらないなら観測を切り上げられるか</td></tr>
+</tbody></table></div>
+<h2 id="同じ題材で比べる">同じ題材で比べる</h2>
+<p>色の違う部品を1台の機械で加工する。色を変えると洗浄が必要で、洗浄回数を減らしたい。ここに条件を一つずつ足してみる。</p>
+<h3 id="順番を自由に決められる">順番を自由に決められる</h3>
+<p>赤・青・赤・青・赤の順では洗浄が4回。赤・赤・赤・青・青なら1回。最初の色を自由に選べて、洗浄は色が変わるときだけなら、使う色数を K として少なくとも K−1 回は必要。色でまとめる<a href="#構成と貪欲法">構成</a>がこの下限を達成する。</p>
+<h3 id="先に加工すべき部品がある">先に加工すべき部品がある</h3>
+<p>部品 A を終えるまで B を始められない、といった制約を加える。部品数が小さければ、加工済みの集合 S と直前の色 c が同じ二つの履歴は、その後に選べる部品も追加の洗浄回数も同じ。洗浄回数が少ない方だけを残せる。</p>
+<ul><li><strong>状態が収まる。</strong> <code>DP[S, c]</code> に最小洗浄回数を持つ。前提が全て S に入った部品を一つ選び、色が変わるときだけ1を加える。</li>
+<li><strong>部品が多い。</strong> 依存関係が独立した数本の列なら、各列の先頭から何個処理したかで集合を表せる。それでも大きければ、処理数ごとに候補を絞る<a href="#ビームサーチ">ビームサーチ</a>へ移る。</li></ul>
+<p>ここで「同じ色を続けられるうちは必ず続ける」が安全かを考える。この条件だけなら、いま加工できる同色部品を先に済ませても後の選択肢は減らず、後で必要だった洗浄も増えない。同じ色で可能な分をまとめて処理し、次の色だけ分岐すればよい。</p>
+<h3 id="締切も守りたい">締切も守りたい</h3>
+<p>各部品の加工に1分、洗浄にも1分かかるとする。時刻0で機械は赤。赤の部品が2個と、時刻2までに加工を終える必要がある青の部品が1個ある。先に赤を一つ処理すると、青を終えるのは最速でも時刻3になる。</p>
+<p>先ほどの「同色を処理し切る」はここで使えなくなる。まず、最も余裕のない部品に間に合うかを調べて候補を落とす。合法な順序が既に一つ得られるなら、締切に余裕のある区間だけを選び、<a href="#破壊と修復">区間を再構築</a>して洗浄を減らす方法もある。</p>
+<h3 id="次の部品が見えない">次の部品が見えない</h3>
+<p>新しい注文が毎分届き、今ある部品から次の一つを選ぶ。今の色を続ける手と、別の色に切り替える手を比較したい。どちらにも同じ仮の注文列を流し、以降は締切が近い順に処理する。注文が特定の色に偏る日があり、その傾向を途中で学べるなら、<a href="#推定と行動">到着の偏りを推定</a>して未来の列を作る。</p>
+<p><strong>違いは、どの情報が次の決定を左右するか。</strong> 色だけで済む場合、加工済みの集合も要る場合、時間の余裕が効く場合、まだ見えていない情報が効く場合で、残すべき候補が変わる。</p>
+<h2 id="探索範囲を決める">探索範囲を決める</h2>
+<h3 id="構成と貪欲法">構成と貪欲法</h3>
+<p><strong>最後に詰まる条件から、必ず完成する形を一つ決める。</strong> 自由な配置を帯に分ける、経路を往復に限定する、空き枠を一つ残す。自由度を絞った結果、何を選べば完成するかを説明できるところまで単純化する。</p>
+<ol><li><strong>完成形から逆に考える。</strong> 最後に残る物、必ず通る地点、外からしか置けない部品を先に決める。逆順に作れば、後で守るべき条件が「この位置を空ける」など少数の要求に変わることがある。</li>
+<li><strong>対象と置き場所を別々に選ぶ。</strong> まず選択肢の少ない対象を取り、その中で追加費用の小さい場所へ置く。全候補を横断して最安の一手を選ぶ方法とも比較する。</li>
+<li><strong>早い段階の決め打ちを外す。</strong> 先頭の対象、走査方向、最初の区切りだけを変えて複数の解を作る。同じ失敗が全てに残るなら、固定した形そのものを変える。</li></ol>
+<p><strong>選択肢を奪う費用の例。</strong> 枠 X と Y に一つずつ仕事を置く。仕事 A の費用は X で2、Y で3。仕事 B は X で4、Y で100。最安の A を X に置くと合計102。次善との差が96ある B を優先すると合計7になる。この差を使う貪欲法は、候補を一つ失う損失が対象ごとに違うときに試す。単純な一対一割当だけなら厳密に解ける。</p>
+<h3 id="動的計画法">動的計画法</h3>
+<p><strong>二つの途中解を同じ状態として扱える条件を探す。</strong> 残りの合法手と、その手を続けたときの追加費用が一致するなら、これまでの費用が小さい方を残せる。こうして状態ごとに最良の値を記録し、次の段階へ渡すのが動的計画法（DP）の基本になる。</p>
+<ul><li><strong>列を処理する。</strong> 最後の位置・向き・残り資源を仮の状態にする。これらが同じなのに一方だけ使えない手があれば、使用済み情報などが欠けている。</li>
+<li><strong>盤面を処理する。</strong> 確定側と未処理側の境界に何を残せばよいか考える。占有だけならビット集合、連結が必要なら、境界のどの点とどの点が確定側を通ってつながるかも持つ。境界から消えた成分を許してよいかも調べる。</li>
+<li><strong>資源がある。</strong> 同じ位置で、費用が小さく資源も多い候補が全ての続きを再現できるなら、もう一方を捨てられる。余らせると不利になる規則があれば、この支配関係は使えない。</li></ul>
+<p>全状態数を数える。たとえば幅 W の二値の境界を持ち、各段で1ビットずつ更新するなら境界パターンは高々 <code>2^W</code>。幅を20から12に変えられる向きで走査すれば、この部分は256分の1になる。実際は位置、残量、遷移数、復元用の記憶も掛け合わせる。収まらなければ、同じ状態表現で上位だけを残す<a href="#ビームサーチ">ビームサーチ</a>を試す。</p>
+<h3 id="外側の探索と内側の最適化">外側の探索と内側の最適化</h3>
+<p><strong>一つの判断を固定して、残りの変数同士の干渉が消えるかを見る。</strong> 「訪問順を決めれば各地点でどの入口を使うかはDP」「設備を選べば各仕事の担当は割当」のように、探索が担当する部分と自動的に埋まる部分を分ける。</p>
+<p>例として、各施設に入口が k 個あり、全施設をどこか一つの入口で訪れるとする。順番を固定すると、直前の施設の入口 i から次の施設の入口 j への移動費は表にできる。施設数 n に対し、各段で全ての組を調べるDPは <code>O(nk²)</code>。</p>
+<div class="sheet"><table><thead><tr><th scope="col">分け方</th><th scope="col">順序を変えるたびにすること</th><th scope="col">向く条件</th></tr></thead><tbody>
+<tr><td data-label="分け方">順序だけを探索</td><td data-label="順序を変えるたびにすること">全入口を候補に残してDPを解き直す</td><td data-label="向く条件">入口同士の相性が強く、一つの変更が遠くまで響く</td></tr>
+<tr><td data-label="分け方">順序と入口を両方探索</td><td data-label="順序を変えるたびにすること">一施設の移動や入口の変更で、つなぎ替わる辺だけ計算する</td><td data-label="向く条件">移動費が隣接対で決まり、大量に順序を試したい</td></tr>
+<tr><td data-label="分け方">普段は入口を固定し、ときどき最適化</td><td data-label="順序を変えるたびにすること">良い順序を見つけたら、その周辺または全体でDPを解く</td><td data-label="向く条件">全体DPは重いが、入口を固定し続けると改善が止まる</td></tr>
+</tbody></table></div>
+<p><strong>どちらを選ぶかの実験。</strong> 安い方法で得た複数の順序に一度ずつ全体DPをかける。上位の順序が大きく入れ替わるなら、入口の最適化を候補選抜の前に寄せる。順位がほぼ変わらず費用だけ少し下がるなら、最後の仕上げに回せる。</p>
+<h3 id="内側の解法一覧">内側の解法一覧</h3>
+<div class="sheet"><table><thead><tr><th scope="col">固定したあとに残るもの</th><th scope="col">候補</th><th scope="col">見落としやすい条件</th></tr></thead><tbody>
+<tr><td data-label="固定したあとに残るもの">二点間の経路、操作列</td><td data-label="候補">BFS、0–1 BFS、Dijkstra法</td><td data-label="見落としやすい条件">全辺同コスト、0と1、一般の非負重みを区別。向きや所持品で次の手が変わるなら状態に加える</td></tr>
+<tr><td data-label="固定したあとに残るもの">列の切れ目、連続区間の分割</td><td data-label="候補">区間費用の前計算とDP</td><td data-label="見落としやすい条件">他区間と資源を共有するなら、その残量が必要</td></tr>
+<tr><td data-label="固定したあとに残るもの">一対一対応、容量付き輸送</td><td data-label="候補">最小費用割当、最小費用流</td><td data-label="見落としやすい条件">一緒に運んだときだけ安くなるなど、費用が加法的でない部分を外に出す</td></tr>
+<tr><td data-label="固定したあとに残るもの">全頂点の接続、二つの側への分類</td><td data-label="候補">最小全域木、最小カット</td><td data-label="見落としやすい条件">中継点が任意なら単純な全域木とは異なる。二値の相互作用がカットの費用にできるか確認する</td></tr>
+<tr><td data-label="固定したあとに残るもの">少数の対象の並べ替えや選択</td><td data-label="候補">部分集合DP、半分全列挙、分枝限定法</td><td data-label="見落としやすい条件">二分した結果を安く結合できるか。厳密な枝刈りには正しい上下界が要る</td></tr>
+<tr><td data-label="固定したあとに残るもの">値域の狭い合計、可能な残量</td><td data-label="候補">ビット集合を使うDP</td><td data-label="見落としやすい条件">到達の可否だけでよいか、最小費用や復元も必要か</td></tr>
+</tbody></table></div>
+<h2 id="完成解を改良する">完成解を改良する</h2>
+<h3 id="構造を保つ表現">構造を保つ表現</h3>
+<p>違反を大量に生成してから検査しているなら、<strong>変更しても壊れない表現</strong>を探す。表現を狭めるほど試しやすくなる一方、良い解が範囲外になることがある。</p>
+<div class="sheet"><table><thead><tr><th scope="col">守りたい条件</th><th scope="col">持つものと一手</th><th scope="col">別途必要な検査</th></tr></thead><tbody>
+<tr><td data-label="守りたい条件">全対象を一度だけ使う</td><td data-label="持つものと一手">順列を持ち、区間を抜いて別の場所へ挿す</td><td data-label="別途必要な検査">前後関係、訪問時刻、移動可能性</td></tr>
+<tr><td data-label="守りたい条件">グループ人数が固定</td><td data-label="持つものと一手">同数を交換する。3組の間で一つずつ循環させる</td><td data-label="別途必要な検査">個人ごとの所属制限、重さの合計</td></tr>
+<tr><td data-label="守りたい条件">入れ子の対応を保つ</td><td data-label="持つものと一手">ペアを節点とする順序木を持ち、部分木を移す</td><td data-label="別途必要な検査">新しい親が自分の子孫でないこと、深さ制限</td></tr>
+<tr><td data-label="守りたい条件">区間が重ならない</td><td data-label="持つものと一手">処理順を持ち、空き区間に順に挿入する</td><td data-label="別途必要な検査">後続の締切、意図的に待つ必要の有無</td></tr>
+<tr><td data-label="守りたい条件">全体をつなぐ</td><td data-label="持つものと一手">木の辺を1本外し、分かれた二つの成分をまたぐ辺を足す</td><td data-label="別途必要な検査">次数制限、余分な辺や閉路にも価値があるか</td></tr>
+</tbody></table></div>
+<h3 id="山登りと焼きなまし">山登りと焼きなまし</h3>
+<p><strong>まず一種類の変更で改善だけを採る。</strong> 良い配置に移る途中で悪化が必要なら、悪化も確率的に受け入れる焼きなましを試す。候補自体を作れないときは、先に操作を変える。</p>
+<p>現在の解から一手で移れる解の集合を「近傍」と呼ぶ。安く試せる小さな変更と、解の形を大きく変える変更を一つずつ考える。</p>
+<ul><li><strong>順列。</strong> 1点移動で細かく詰め、区間移動でまとまりを保ったまま順序を変える。対称距離の巡回路なら、2本の辺を切って間を反転する 2-opt で交差や遠回りを消せる。</li>
+<li><strong>盤面。</strong> 境界にいるセルから選ぶ。単位格子で外周も辺として数えると、隣接する既存セルが k 個の場所へ追加する周長差は <code>4−2k</code>。連結性や穴の禁止は別に検査する。局所的に動かしても形がほぼ変わらなければ、粗い格子で骨格を決めてから細分化する。</li>
+<li><strong>割当。</strong> 費用の高い対象を一つ選び、近い相手との交換を試す。安い場所だけを選び続けると遠くの改善を拾えないため、相手を無作為に選ぶ操作も残す。</li></ul>
+<p><strong>差分を作る順番。</strong> まず全計算で一手を試し、変更前と変更後で値の変わった項を書き出す。総費用が隣接する点の距離の和なら、辺 a→b に点 x を挿す増分は <code>d(a,x) + d(x,b) − d(a,b)</code>。既に列にある点を移すなら、先に抜いた列に対して挿入先を評価する。隣同士の操作では同じ辺を二度数えやすい。</p>
+<p><strong>温度の決め方。</strong> 焼きなまし（SA）では、改善は常に採り、費用が d だけ増える手は確率 <code>exp(−d / T)</code> で採る。悪化量 d を確率 p で通したいなら <code>T = −d / log(p)</code>。よく出る悪化量が10で、それを2割通したければ約6.2から試し、徐々に冷やす。現在解が悪化しても最良の合法解は保存しておく。</p>
+<p>近傍ごとに提案数、合法数、採用数、最良更新数を分ける。合法な候補がほぼない操作は、温度を変えても増えない。</p>
+<h3 id="破壊と修復">破壊と修復</h3>
+<p><strong>一箇所だけ変えると必ず衝突するなら、衝突相手も一緒に外す。</strong> 大近傍探索（LNS）では、外側の良い部分を固定し、壊した部分だけを貪欲法や厳密解法で組み直す。</p>
+<ol><li><strong>壊す範囲を選ぶ。</strong> 高コストな仕事と同じ設備を使う仕事、遅れが始まった区間、同じ狭い通路を通る経路など、原因を共有する一群を選ぶ。</li>
+<li><strong>外とつながる条件を書き出す。</strong> 経路なら両端と時刻、割当なら残容量、盤面なら境界の接続を固定する。区間の中だけで合法でも、外に出たときに破綻する場合がある。</li>
+<li><strong>戻し方を選ぶ。</strong> まずは最安挿入。戻す順で結果が変わるなら候補の少ない対象から入れる。小範囲なら全順列や部分集合DP、大きければ幅を絞る。</li>
+<li><strong>失敗時の扱いを決める。</strong> 全て戻せなければ変更を取り消す。毎回元の形に戻るなら範囲を広げ、修復失敗が多ければ範囲を狭めるか、入口・出口の制約を緩められる場所まで広げる。</li></ol>
+<p>たとえば3人が一つずつ枠を持ち、各人が今の枠か右隣の枠にしか移れない環を考える。どの2人を交換しても違反するが、3人同時の循環移動は合法。この構造なら、焼きなましで悪化を許すより先に3人を動かせる一手が要る。</p>
+<h3 id="決定を変えて再構築">決定を変えて再構築</h3>
+<p><strong>出力を直接直すと後ろが壊れるなら、出力を作る規則の入力を動かす。</strong> 優先順、担当、切り替え時刻、使ってよい資源の上限などを一つ変え、同じ手順で完成解を再生成する。</p>
+<ul><li><strong>優先順型。</strong> 各段階で実行可能な対象のうち、順位が高いものを選ぶ。遅れた対象の順位を、その対象が初めて実行可能だった時点の競合相手より前に移す。</li>
+<li><strong>規則型。</strong> 近さ、待ち時間、余裕の重みを変える。同じ手しか選ばれない場合は、実際に競合した二つの候補の順位が逆転する値まで重みを動かす。</li>
+<li><strong>過去改変型。</strong> 完成まで再生し、後半の行き詰まりを引き起こした以前の分岐で別の手を選ぶ。そこから先は組み直し、完成後の結果で採否を決める。</li></ul>
+<p>最初は全再生する。遅ければ、変更の影響が始まる直前の状態を保存して再開する。優先順位を上げた対象は、元の解で選ばれた時点より早く影響を及ぼし得る。再開できるのは、変更後も同じ判断をしたと分かる区間の末尾まで。</p>
+<h2 id="途中の候補を残す">途中の候補を残す</h2>
+<h3 id="ビームサーチ">ビームサーチ</h3>
+<p><strong>一手に複数の有望な選択肢があり、途中まで作った解の良し悪しを比べられるなら、各段階で上位 W 個を残す。</strong> 最初は幅1で最後まで動かし、有望だった別の手をどこで落としたかを調べる。</p>
+<ol><li><strong>一手の単位をそろえる。</strong> 一歩動いただけでは差がつかないなら「一個を運ぶ」「一列を完成させる」までを一手にする。中の経路は最短路などで埋める。別経路が将来の選択を変えるなら、中の候補も数種類残す。</li>
+<li><strong>比較する集団を決める。</strong> 操作回数が同じでも完成した仕事の数が異なるなら、処理数ごとに候補を分ける。時間や残資源が異なる場合は、その違いを評価に含めるか、残量別の枠を作る。</li>
+<li><strong>巻き戻せない部分だけを確定する。</strong> 左からタイルを置くなら、今後どのタイルも触れない列だけを確定分に加える。未確定の境界は状態に保持し、穴や残り資源の影響を見積もる。</li>
+<li><strong>似た候補で幅を使い切らない。</strong> 同じ状態なら良い方にまとめる。異なる状態なのに同じ方針に偏るなら、親ごとの採用上限や、出口・担当別の枠を試す。後者は良い候補も落とし得るので、枠なしと比較する。</li></ol>
+<h3 id="途中評価を作る">途中評価を作る</h3>
+<p>最小化では <code>確定費用 + 完成までに追加で必要な費用の見積もり</code> を出発点にする。単純な進捗で比較すると、難しい仕事を最後まで残す候補が有利になりやすい。</p>
+<p>たとえば、途中解 A の確定費用が10、B が13とする。A は離れた仕事を一つ残し、B はすぐ隣の仕事を一つ残した。残りの移動がそれぞれ少なくとも8と1なら、見積もりは A が18、B が14。B を残す理由ができる。ただし、これが下界同士の比較なら、B の方が必ず良いとは言えない。</p>
+<p><strong>評価を検査する方法。</strong> 同じ段階の上位と、落とした候補を少数ずつ取り、同じ貪欲法で最後まで完成させる。落とした候補が繰り返し勝つなら、違いを生む残資源や将来の移動を評価に足す。途中の順位がほとんど役に立たず、完走が安いなら<a href="#決定を変えて再構築">再構築</a>に寄せる。</p>
+<h3 id="幅をどこに使うか">幅をどこに使うか</h3>
+<p>深さ D、幅 W、平均分岐 B なら、全ての子を生成すると候補数は概ね <code>D × W × B</code>。深さ100、幅200、分岐50なら約100万候補になる。候補を作る前に捨てられるかで費用が変わる。</p>
+<ul><li><strong>分岐が大きい。</strong> 安い近似値で各親の上位だけを詳しく評価する。見逃しを調べるため、落とした候補も一部だけ完成させてみる。</li>
+<li><strong>状態が大きい。</strong> 全候補に盤面を複製する前に、親番号・操作・差分値で選抜する。残った子だけを実体化し、出力は履歴から復元する。</li>
+<li><strong>終盤だけ正確に決めたい。</strong> 残りの分岐数の積を見積もり、小さくなった段階で全列挙やDPに切り替える。序盤で候補を絞った分、全体の最適性は保証されない。</li></ul>
+<h2 id="不確実性を扱う">不確実性を扱う</h2>
+<h3 id="確率分布と標本評価">確率分布と標本評価</h3>
+<p><strong>出力を先に決めるなら、同じ候補を繰り返し評価したときの揺れを減らす。</strong> 確率をまとめて持てる場合は分布を伝播し、難しければ各候補に同じ乱数で作った状況を与える。</p>
+<p>例として、毎手半分の確率で前進し、残り半分で足踏みする駒を考える。2手後に0歩、1歩、2歩進んだ確率はそれぞれ1/4、1/2、1/4。位置だけで次が決まるなら、全ての移動履歴を保存する必要はない。</p>
+<ul><li><strong>初めて到着したときだけ価値がある。</strong> 到着分を数えてから未到着の分布から取り除く。未到着と到着済みの確率の和を検算する。</li>
+<li><strong>過去の訪問が次に影響する。</strong> 同じ位置でも訪問済み集合が違えば別状態。複数の駒の干渉があれば、一体ずつの位置分布だけでは足りない場合がある。</li>
+<li><strong>状態が膨らむ。</strong> 乱数で作った複数の状況で候補を試す。調整用とは別の標本でも比較し、固定した標本だけで強い候補を見分ける。</li></ul>
+<p>候補の評価方法が決まったら、指示列全体を持つなら<a href="#山登りと焼きなまし">局所探索</a>、途中の分布を引き継いで指示を伸ばすなら<a href="#ビームサーチ">ビームサーチ</a>に組み込む。</p>
+<h3 id="先読み">先読み</h3>
+<p><strong>今の一手で将来の選択肢が減るなら、その手を選んだ後を仮に進める。</strong> 実際の次の観測が届いたら、仮の未来を捨てて実状態から選び直す。</p>
+<ol><li>今しか実行できない必須の手を調べ、残りの合法手を列挙する。まず後続の行動を決める簡単な貪欲法を作る。</li>
+<li>仮の需要や乱数列を用意する。候補ごとに一手進め、以後は同じ後続方策で進める。候補の優劣は同じ未来での差から見る。</li>
+<li>先まで進めるのが高価なら、数手後の状態を評価する。遠い将来の仮定を少し変えると選択が逆転するなら、比較する未来の種類を増やす。</li></ol>
+<p><strong>深さと試行数の選択。</strong> 数手先の準備が効くのに評価が早すぎるなら深くする。深さを固定しても標本を取り替えるたび勝つ手が変わるなら、標本を増やす。候補によって次の事象の分布が変わるときは、共通の乱数を各状態での分布に従って変換する。</p>
+<p>先でも判断が何度も分かれ、同じ分岐に十分な試行を配れるなら、価値の高い手と未探索の手に試行を振り分けるモンテカルロ木探索も候補になる。未来の情報を先に見て手を選んでいないか、試行中の各時点で確認する。</p>
+<h3 id="推定と行動">推定と行動</h3>
+<p><strong>未知の値について複数の仮説を持ち、仮説によって選びたい手が変わるかを調べる。</strong> どの仮説でも同じ手が最善なら、その選択のために追加で測る価値は小さい。</p>
+<p>例として、通路 A の通過時間が2か10で半々、通路 B が常に5とする。調べずに選ぶなら B の5がよい。A の時間を完全に知ったうえで選べれば平均は <code>(2 + 5) / 2 = 3.5</code>。この一回の選択で測定にかけられる費用は最大1.5。観測が不正確なら、得られる価値はさらに小さくなり得る。</p>
+<ul><li><strong>仮説が少ない。</strong> 仮説ごとに観測が起きる確率を計算し、重みに掛けて正規化する。事前にあり得ないとした仮説は残らないので範囲を確認する。</li>
+<li><strong>仮説が多い。</strong> 代表的な仮説を標本として残す。観測に合うものへ重みを移し、少数に集中したら再標本化や近傍の仮説追加を検討する。</li>
+<li><strong>観測を行動にも使える。</strong> 少し遠回りをすれば未知の通路が分かるなら、その情報が残りの何回の判断で使えるかまで含めて<a href="#先読み">先読み</a>する。</li></ul>
+<h2 id="二つの方針で迷ったら">二つの方針で迷ったら</h2>
+<p>どちらも実装できそうなら、結論を分ける小さな実験を先に選ぶ。二つの方法を最後まで作らずに判断できることがある。</p>
+<div class="sheet"><table><thead><tr><th scope="col">迷っている二案</th><th scope="col">小さく試すこと</th><th scope="col">選び方</th></tr></thead><tbody>
+<tr><td data-label="迷っている二案">貪欲法かビームか</td><td data-label="小さく試すこと">最初の数回だけ次点の手からも完走させる</td><td data-label="選び方">次点が逆転し、途中で区別できるなら幅を持たせる。逆転が少なければ貪欲法の候補を改善</td></tr>
+<tr><td data-label="迷っている二案">ビームか焼きなましか</td><td data-label="小さく試すこと">途中の上位が完走後も良いか、完成後に初手の失敗を直せるかを別々に調べる</td><td data-label="選び方">途中評価が当たり、後戻りが重ければビーム。完成解で比較しやすく変更が安ければ焼きなまし</td></tr>
+<tr><td data-label="迷っている二案">山登りの多点開始か焼きなましか</td><td data-label="小さく試すこと">違う初期解から山登りし、止まった形と値を比べる</td><td data-label="選び方">作り直すと大きく変わるなら多点開始。少し悪化すれば抜けられるなら焼きなまし</td></tr>
+<tr><td data-label="迷っている二案">焼きなましか破壊修復か</td><td data-label="小さく試すこと">手で見つけた改善を今の合法操作の列でたどる</td><td data-label="選び方">途中の悪化が壁なら温度を調整。途中で必ず違反するなら一度に動かす範囲を広げる</td></tr>
+<tr><td data-label="迷っている二案">ビームか再構築か</td><td data-label="小さく試すこと">同じ途中解から安く完走できるか、早い段階で候補の順位が当たるかを測る</td><td data-label="選び方">完走が安く途中評価が弱いなら再構築。完走が重く途中で絞れるならビーム</td></tr>
+<tr><td data-label="迷っている二案">全体の厳密化か部分最適化か</td><td data-label="小さく試すこと">遅くてもよいので数個の解だけ内側を厳密に解き直す</td><td data-label="選び方">有望な候補の順位が逆転するなら探索中に使う。順位が安定していれば最後に使う</td></tr>
+</tbody></table></div>
+<h3 id="手法をつなぐ順番">手法をつなぐ順番</h3>
+<ul><li><strong>良い形を作れるが、局所的に無駄がある。</strong> 構成で骨格を作り、局所探索で境界を調整し、残った悪い区間を厳密に解く。</li>
+<li><strong>序盤の判断だけが難しい。</strong> 序盤にビームで異なる方針を残す。それぞれ貪欲に完成させ、良いものを複数の初期解として改良する。</li>
+<li><strong>内側が重く、全ての候補には使えない。</strong> 安い近似で候補を絞り、上位と少数の無作為な候補を正確に解く。取りこぼしの頻度で絞り方を変える。</li>
+<li><strong>入力ごとに強い方法が違う。</strong> 同じ入力で二案の良い方を選べた場合の改善幅を調べる。差が十分に大きければ、両案の時間を分けて実際に走らせる。結果が後でしか分からない問題では、選択時点で観測できる特徴だけを使う。</li></ul>
+<h2 id="伸びない原因を探す">伸びない原因を探す</h2>
+<p><strong>手で一箇所だけ良くできる例を選ぶ。</strong> その形を表せるか、実際に生成できるか、評価で選べるかの順に追う。</p>
+<div class="sheet"><table><thead><tr><th scope="col">何が起きているか</th><th scope="col">切り分けるために見るもの</th><th scope="col">次の一手</th></tr></thead><tbody>
+<tr><td data-label="何が起きているか">欲しい形そのものを作れない</td><td data-label="切り分けるために見るもの">固定した処理順、分割、経路の形</td><td data-label="次の一手">制限を一つだけ外す。走査方向や構築順を逆にする</td></tr>
+<tr><td data-label="何が起きているか">表せるが候補に出てこない</td><td data-label="切り分けるために見るもの">操作ごとの生成数、違反理由、実際に変化した対象数</td><td data-label="次の一手">動かせる対象から直接選ぶ。関連する複数の操作を一手にまとめる</td></tr>
+<tr><td data-label="何が起きているか">作れているのに途中で落ちる</td><td data-label="切り分けるために見るもの">棄却した候補を最後まで進めた結果</td><td data-label="次の一手">未処理の難しさを見積もる。欠けている種類の候補に枠を設ける</td></tr>
+<tr><td data-label="何が起きているか">違う候補が同じ結果になる</td><td data-label="切り分けるために見るもの">出力の重複率、ビームで残った親の種類、規則が参照した変数</td><td data-label="次の一手">等価な表現をまとめる。実際に判断を変える変数を動かす</td></tr>
+<tr><td data-label="何が起きているか">近似値だけ改善する</td><td data-label="切り分けるために見るもの">上位候補同士の正確な順位、見落とした費用</td><td data-label="次の一手">一定間隔で正確に再評価し、その最良解を別に保持する</td></tr>
+<tr><td data-label="何が起きているか">長く回すとまだ伸びる</td><td data-label="切り分けるために見るもの">生成、評価、複製、選抜、復元の所要時間</td><td data-label="次の一手">時間の大きい部分から差分化、前計算、候補削減を試す</td></tr>
+</tbody></table></div>
+<p>比較では同じ入力を使い、同じ試行回数で一手の質を、同じ実行時間で最終的な解の質を調べる。たとえば一手の計算量を増やした案が前者で勝ち、後者で負けるなら、高価な処理を使う候補だけ絞る余地がある。</p>
+<p>最後に、自分の方針を一文にする。<strong>「何を一手で変えるか。残りをどう完成させるか。どんな失敗が見えたら何に切り替えるか。」</strong> ここまで決まれば、まず作るべき最小の解法も決まる。</p>
+</article>
+<nav aria-label="目次"><b>このページの内容</b>
+<a href="#方針を選ぶ">方針を選ぶ</a>
+<a href="#問題の形から引く">問題の形から引く</a>
+<a href="#同じ題材で比べる">同じ題材で比べる</a>
+<a href="#探索範囲を決める">探索範囲を決める</a>
+<a href="#完成解を改良する">完成解を改良する</a>
+<a href="#途中の候補を残す">途中の候補を残す</a>
+<a href="#不確実性を扱う">不確実性を扱う</a>
+<a href="#二つの方針で迷ったら">二つの方針で迷ったら</a>
+<a href="#伸びない原因を探す">伸びない原因を探す</a>
+</nav>
+</main>
+<template id="chooser">
+<section class="chooser" aria-label="解法の選択">
+<div class="controls">
+<span></span><button type="button">一つ戻る</button><button type="button">最初から</button>
+</div>
+<div class="prompt">
+<div><div aria-live="polite"><div class="previous"></div><p class="question"></p><p class="explain"></p></div>
+<div class="choices"><button type="button">はい</button><button type="button">いいえ</button><a>選び方と手順を読む →</a>
+<button type="button" class="follow"></button></div>
+</div>
+<svg viewBox="0 0 238 148" aria-hidden="true"></svg>
+</div>
+</section>
+<details><summary>すべての分岐を表で見る</summary></details>
+</template>
+<script>
+"use strict";
+
+// 本文の分岐表と、リンク先の冒頭の説明が選択画面の原稿を兼ねる。
+const sheet = document.querySelector("article .sheet");
+const questions = new Map();
+for (const row of sheet.querySelectorAll("tbody tr")) {
+  const [q, yes, no] = row.cells;
+  const [id, label] = q.textContent.split("　");
+  const next = [yes, no].map(td => td.querySelector("a")?.getAttribute("href") || td.textContent);
+  questions.set(id, {label, next});
+}
+
+const ui = document.getElementById("chooser").content.cloneNode(true);
+const box = ui.querySelector(".chooser");
+const details = ui.querySelector("details");
+const [back, restart] = box.querySelectorAll(".controls button");
+const answers = box.querySelectorAll(".choices button:not(.follow)");
+const follow = box.querySelector(".follow");
+const previous = box.querySelector(".previous");
+const continuations = new Map([
+  [questions.get("Q3").next[0], ["Q4", "出力の作り方を選ぶ"]],
+  [questions.get("Q5").next[0], ["Q6", "外側の探索を選ぶ"]]
+]);
+const read = box.querySelector(".choices a");
+const path = ["Q1"];
+sheet.before(ui);
+details.append(sheet);
+
+// 左から順に質問を並べ、たどった枝だけを強調する。
+const nodes = new Map();
+let leaves = 0;
+function position(key, depth) {
+  const start = leaves;
+  const question = questions.get(key);
+  if (question) question.next.forEach(child => position(child, depth + 1));
+  else leaves++;
+  nodes.set(key, {depth, row: (start + leaves - 1) / 2, next: question?.next || []});
+}
+position("Q1", 0);
+const depth = Math.max(...Array.from(nodes.values(), node => node.depth));
+for (const node of nodes.values()) {
+  node.x = 10 + 218 * node.depth / depth;
+  node.y = 9 + 130 * node.row / (leaves - 1);
+}
+
+function draw() {
+  let lines = "", dots = "";
+  for (const [key, node] of nodes) {
+    const {x, y, next} = node;
+    const current = path[path.length - 1] === key;
+    const active = path.includes(key);
+    const color = active ? "var(--blue)" : "var(--trace)";
+    for (const child of next) {
+      const to = nodes.get(child);
+      const onPath = active && path.includes(child);
+      const mid = (x + to.x) / 2;
+      lines += `<path d="M${x} ${y}C${mid} ${y} ${mid} ${to.y} ${to.x} ${to.y}" stroke="${onPath ? color : "var(--trace)"}" stroke-width="${onPath ? 2.6 : 1.4}" fill="none"/>`;
+    }
+    if (current) dots += `<circle cx="${x}" cy="${y}" r="7" stroke="var(--blue)" fill="var(--paper)" stroke-width="2"/>`;
+    dots += `<circle cx="${x}" cy="${y}" r="${current ? 3.8 : next.length ? 3.5 : 2.5}" fill="${current ? "var(--accent)" : color}"/>`;
+  }
+  box.querySelector("svg").innerHTML = lines + dots;
+}
+
+function show() {
+  const key = path[path.length - 1];
+  const question = questions.get(key);
+  const heading = box.querySelector(".question");
+  const explanation = box.querySelector(".explain");
+  back.disabled = restart.disabled = path.length === 1;
+  box.querySelector(".controls span").textContent = question ? key : "第一候補";
+  previous.replaceChildren();
+  for (const earlier of path.slice(0, -1).filter(k => k.startsWith("#"))) {
+    const link = document.createElement("a");
+    link.href = earlier;
+    link.textContent = document.getElementById(earlier.slice(1)).textContent;
+    previous.append(link);
+  }
+  const continuation = continuations.get(key);
+  follow.hidden = !continuation;
+  if (continuation) follow.textContent = continuation[1] + " →";
+  for (const button of answers) button.hidden = !question;
+  read.hidden = !!question;
+  explanation.hidden = !!question;
+  if (question) {
+    heading.textContent = question.label + "？";
+  } else {
+    const target = document.getElementById(key.slice(1));
+    heading.textContent = target.textContent;
+    explanation.textContent = target.nextElementSibling.textContent;
+    read.href = key;
+  }
+  draw();
+}
+function choose(next) {
+  path.push(next);
+  show();
+  box.scrollIntoView({block:"nearest"});
+  if (!read.hidden) read.focus({preventScroll:true});
+}
+answers.forEach((button, i) => button.onclick = () => choose(questions.get(path[path.length - 1]).next[i]));
+follow.onclick = () => {
+  choose(continuations.get(path[path.length - 1])[0]);
+  answers[0].focus({preventScroll:true});
+};
+back.onclick = () => {
+  path.pop();
+  show();
+  (read.hidden ? answers[0] : read).focus({preventScroll:true});
+};
+restart.onclick = () => {
+  path.length = 1;
+  show();
+  answers[0].focus({preventScroll:true});
+};
+show();
+
+const sections = Array.from(document.querySelectorAll("article h2"));
+const links = document.querySelectorAll("nav a");
+function markSection() {
+  let current = 0;
+  sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= 110) current = i; });
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) current = links.length - 1;
+  links.forEach((a, i) => {
+    if (i === current) a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
+  });
+}
+markSection();
+window.addEventListener("scroll", markSection, {passive:true});
+let wasOpen;
+window.addEventListener("beforeprint", () => { wasOpen = details.open; details.open = true; });
+window.addEventListener("afterprint", () => { details.open = wasOpen; });
+</script>
+</body>
+</html>

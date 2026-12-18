@@ -2,6 +2,8 @@
 
 AHC向けのグリッド操作・経路探索ライブラリです。**C++17・標準ライブラリのみ。コメントと説明は日本語。**
 
+**[短期AHCの作戦ガイド](template/short_contest/README.md)**　問題の特徴から解法を選び、候補が競合したときの比較方法を調べられます。[HTML 版](template/short_contest/index.html) を手元のブラウザで開くと、質問に答えながら方針を絞れます。
+
 ## 使い方
 
 **[ahc_grid.hpp](template/single_include/ahc_grid.hpp) を1ファイルコピー**して、`#include "ahc_grid.hpp"` で使います。提出コードの先頭へ中身を貼り付けても使えます。
@@ -26,6 +28,7 @@ AHC向けのグリッド操作・経路探索ライブラリです。**C++17・�
 ```text
 .
 ├── template/
+│   ├── short_contest/             # 短期AHCの解法選び（Markdown・HTML）
 │   ├── single_include/ahc_grid.hpp  # コピーして使う単一ヘッダ
 │   ├── src/                       # 保守・個別導入用の原本
 │   ├── description/               # 使い方・計算量
@@ -49,4 +52,5 @@ python3 template/build.py test examples
 ```
 
 変更手順は [DEVELOPING.md](template/DEVELOPING.md)、作業ルールは [AGENTS.md](AGENTS.md) を参照してください。
+作戦ガイドは `template/short_contest/README.md` を編集し、`python3 template/short_contest/build.py` で HTML を更新します。`--check` を付けると生成結果の一致を確認できます。
 調査資料（`research/`）・作業計画・ベンチマーク（`template/benchmarks/`）はローカル専用で、Git管理外です。

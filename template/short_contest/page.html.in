@@ -1,0 +1,313 @@
+<!doctype html>
+<!-- README.md と page.html.in から build.py で生成 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{title}} · AHC Template</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fff; --title: #152542; --text: #34445e; --note: #5a6c86;
+  --line: #d8e1ed; --light: #f5f8fc; --blue: #264ed8; --tint: #eef4ff;
+  --trace: #a1b7e6; --accent: #ef8836; --bar: 64px;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #101828; --title: #eff4ff; --text: #d1dbeb; --note: #9fb0c9;
+    --line: #303e54; --light: #182439; --blue: #96b4ff; --tint: #1b2c4f;
+    --trace: #4b6590; --accent: #ffb36b;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--text); overflow-wrap: anywhere;
+  font: 16px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif;
+}
+a { text-decoration: none; color: var(--blue); }
+a:hover { text-decoration: underline; text-underline-offset: .24em; }
+button, summary { cursor: pointer; font: inherit; color: var(--blue); }
+button { background: none; border: 0; padding: 0; }
+button:disabled { cursor: default; opacity: .43; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+h1,h2,h3,b,strong { color: var(--title); }
+h1,h2,h3 { line-height: 1.48; margin: 0; letter-spacing: -.02em; }
+h2,h3 { scroll-margin-top: calc(var(--bar) + 16px); }
+h2:target,h3:target { color: var(--blue); }
+.wrap { width: min(1160px,91%); margin-inline: auto; }
+header { border-bottom: 1px solid var(--line); background: var(--paper); position: sticky; top: 0; z-index: 2; }
+header .wrap, .brand { display: flex; align-items: center; }
+header .wrap { height: var(--bar); gap: 22px; }
+.brand { font: bold 20px Arial,sans-serif; letter-spacing: -.04em; gap: 10px; color: var(--title); }
+.brand:hover { text-decoration: none; }
+header .wrap > span { border-left: 1px solid var(--line); padding-left: 22px; color: var(--note); font-size: 14px; }
+header a:last-child { font-size: 14px; margin-left: auto; font-weight: 600; }
+main { display: grid; grid-template-columns: minmax(0,1fr) 224px; gap: clamp(32px,5vw,76px); padding: 44px 0 90px; }
+nav { position: sticky; top: calc(var(--bar) + 30px); align-self: start; max-height: calc(100vh - var(--bar) - 50px); overflow: auto; font-size: 13px; }
+nav b { display: block; margin-bottom: 10px; padding-left: 12px; }
+nav a { display: block; padding: 6px 12px; border-left: 2px solid var(--line); color: var(--note); }
+nav a:hover, nav a[aria-current] { color: var(--blue); background: var(--tint); border-color: var(--blue); text-decoration: none; }
+nav a[aria-current] { font-weight: bold; }
+.kicker { font: bold 12px var(--mono); letter-spacing: .13em; color: var(--blue); margin-bottom: 10px; }
+.kicker::before { content: ""; display: inline-block; height: 2px; width: 22px; margin: 0 9px 3px 0; background: var(--blue); }
+h1 { font-size: clamp(24px, 2.7vw, 36px); }
+h1 + p { margin: 12px 0 16px; }
+h1 + p + p { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; font-weight: 600; }
+h1 + p + p a { display: inline-block; }
+article { counter-reset: chapters; }
+h2 { counter-increment: chapters; margin: 2.3em 0 .8em; padding-bottom: .38em; border-bottom: 1px solid var(--line); font-size: 23px; }
+h2:first-of-type { margin-top: 1.4em; }
+h2::before { content: counter(chapters,decimal-leading-zero); color: var(--blue); font: bold .72em var(--mono); margin-right: .75em; vertical-align: .08em; }
+h3 { border-left: 3px solid var(--blue); padding-left: 12px; margin: 2em 0 .75em; font-size: 18px; }
+p,ol,ul,.sheet { margin: 0 0 1.1em; }
+ol,ul { padding-left: 1.5em; }
+li { margin: .46em 0; }
+li::marker { color: var(--blue); font-weight: 600; }
+code { font: .91em var(--mono); padding: .12em .32em; color: var(--title); background: var(--light); border-radius: 4px; }
+.sheet { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; line-height: 1.72; }
+th,td { width: 36%; padding: 12px 14px; vertical-align: top; }
+th:first-child,td:first-child { width: 28%; }
+th { background: var(--light); color: var(--title); }
+td { border-top: 1px solid var(--line); }
+td:first-child { color: var(--title); font-weight: 600; }
+th + th,td + td { border-left: 1px solid var(--line); }
+td a { font-weight: 600; }
+tbody tr:hover { background: var(--light); }
+@media (min-width: 681px) {
+  :is(h2:first-of-type + p + .sheet, details) :is(td,th):first-child { width: 54%; }
+  :is(h2:first-of-type + p + .sheet, details) :is(td,th) + :is(td,th) { width: 23%; }
+}
+details { margin-bottom: 1.2em; }
+summary { padding: 9px 0; font-weight: 600; font-size: 14px; }
+.chooser { background: var(--tint); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; scroll-margin: calc(var(--bar) + 10px) 0 12px; }
+.controls { display: flex; gap: 18px; font-size: 13px; align-items: center; }
+.controls span { color: var(--blue); font: bold 14px var(--mono); margin-right: auto; }
+.prompt { display: grid; grid-template-columns: minmax(0,1fr) 30%; gap: 24px; align-items: center; }
+.prompt svg { width: 100%; }
+.question { font-size: 20px; margin: 12px 0 16px; font-weight: bold; line-height: 1.6; color: var(--title); text-wrap: balance; }
+.explain { font-size: 14px; line-height: 1.8; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.previous { font-size: 13px; line-height: 1.8; display: flex; flex-wrap: wrap; gap: 0 14px; }
+.previous a::before { content: "✓ "; }
+.choices button, .choices a {
+  background: var(--paper); color: var(--blue); min-width: 106px; padding: 8px 20px;
+  border: 1px solid var(--trace); font-size: 14px; border-radius: 8px; font-weight: 600; text-align: center;
+}
+.choices button:first-child,.choices a { background: #3059df; color: white; border-color: #3059df; }
+.choices > :hover { box-shadow: 0 0 0 2px var(--trace); text-decoration: none; }
+@media (max-width: 930px) {
+  nav { display: none; }
+  main { display: block; padding-top: 28px; }
+}
+@media screen and (max-width: 680px) {
+  :root { --bar: 56px; }
+  body { font-size: 15px; line-height: 1.84; }
+  .brand { font-size: 17px; gap: 7px; }
+  header .wrap > span, .prompt svg { display: none; }
+  header a:last-child { font-size: 13px; }
+  h1 + p + p { display: grid; grid-template-columns: repeat(2,1fr); gap: 7px; }
+  h1 + p + p a { font-size: 13px; text-align: center; border: 1px solid var(--line); border-radius: 7px; padding: 5px 0; }
+  h2 { font-size: 20px; }
+  h3 { font-size: 17px; }
+  .prompt { display: block; }
+  .chooser { padding: 15px; }
+  .question { font-size: 17px; }
+  .choices button { flex: 1; }
+  .choices a, .choices .follow { flex-basis: 100%; }
+  table,tbody,tr,td { display: block; }
+  thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  article table tbody tr td:nth-child(n) { display: block; width: 100%; border: 0; padding: 8px 13px; }
+  article table tbody tr td:first-child { background: var(--light); padding-block: 12px; }
+  tr + tr { border-top: 1px solid var(--line); }
+  td + td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--note); }
+}
+@media print {
+  :root { color-scheme: light; --title: #111; --text: #111; --paper: white; --blue: #163992; --light: white; --line: #ccc; }
+  main { display: block; padding: 0; }
+  body { font-size: 10pt; line-height: 1.65; }
+  .wrap { width: 100%; }
+  header,nav,.chooser,summary { display: none; }
+  h2,h3 { break-after: avoid; }
+  table { font-size: 9pt; }
+  tr,li { break-inside: avoid; }
+  .sheet { overflow: visible; }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+<rect width="32" height="32" rx="8" fill="#3059df"/>
+<path d="M8 23v-9h8v8h8V9" fill="none" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="8" cy="23" r="2.7" fill="white"/><circle cx="24" cy="9" r="2.7" fill="#ffca67"/>
+</svg>AHC Template</a>
+<span>解法の選び方</span>
+<a href="#方針を選ぶ">方針を選ぶ ↓</a>
+</div></header>
+<main class="wrap">
+<article>
+<div class="kicker">SHORT CONTEST</div>
+<h1>{{title}}</h1>
+{{article}}
+</article>
+<nav aria-label="目次"><b>このページの内容</b>
+{{toc}}
+</nav>
+</main>
+<template id="chooser">
+<section class="chooser" aria-label="解法の選択">
+<div class="controls">
+<span></span><button type="button">一つ戻る</button><button type="button">最初から</button>
+</div>
+<div class="prompt">
+<div><div aria-live="polite"><div class="previous"></div><p class="question"></p><p class="explain"></p></div>
+<div class="choices"><button type="button">はい</button><button type="button">いいえ</button><a>選び方と手順を読む →</a>
+<button type="button" class="follow"></button></div>
+</div>
+<svg viewBox="0 0 238 148" aria-hidden="true"></svg>
+</div>
+</section>
+<details><summary>すべての分岐を表で見る</summary></details>
+</template>
+<script>
+"use strict";
+
+// 本文の分岐表と、リンク先の冒頭の説明が選択画面の原稿を兼ねる。
+const sheet = document.querySelector("article .sheet");
+const questions = new Map();
+for (const row of sheet.querySelectorAll("tbody tr")) {
+  const [q, yes, no] = row.cells;
+  const [id, label] = q.textContent.split("　");
+  const next = [yes, no].map(td => td.querySelector("a")?.getAttribute("href") || td.textContent);
+  questions.set(id, {label, next});
+}
+
+const ui = document.getElementById("chooser").content.cloneNode(true);
+const box = ui.querySelector(".chooser");
+const details = ui.querySelector("details");
+const [back, restart] = box.querySelectorAll(".controls button");
+const answers = box.querySelectorAll(".choices button:not(.follow)");
+const follow = box.querySelector(".follow");
+const previous = box.querySelector(".previous");
+const continuations = new Map([
+  [questions.get("Q3").next[0], ["Q4", "出力の作り方を選ぶ"]],
+  [questions.get("Q5").next[0], ["Q6", "外側の探索を選ぶ"]]
+]);
+const read = box.querySelector(".choices a");
+const path = ["Q1"];
+sheet.before(ui);
+details.append(sheet);
+
+// 左から順に質問を並べ、たどった枝だけを強調する。
+const nodes = new Map();
+let leaves = 0;
+function position(key, depth) {
+  const start = leaves;
+  const question = questions.get(key);
+  if (question) question.next.forEach(child => position(child, depth + 1));
+  else leaves++;
+  nodes.set(key, {depth, row: (start + leaves - 1) / 2, next: question?.next || []});
+}
+position("Q1", 0);
+const depth = Math.max(...Array.from(nodes.values(), node => node.depth));
+for (const node of nodes.values()) {
+  node.x = 10 + 218 * node.depth / depth;
+  node.y = 9 + 130 * node.row / (leaves - 1);
+}
+
+function draw() {
+  let lines = "", dots = "";
+  for (const [key, node] of nodes) {
+    const {x, y, next} = node;
+    const current = path[path.length - 1] === key;
+    const active = path.includes(key);
+    const color = active ? "var(--blue)" : "var(--trace)";
+    for (const child of next) {
+      const to = nodes.get(child);
+      const onPath = active && path.includes(child);
+      const mid = (x + to.x) / 2;
+      lines += `<path d="M${x} ${y}C${mid} ${y} ${mid} ${to.y} ${to.x} ${to.y}" stroke="${onPath ? color : "var(--trace)"}" stroke-width="${onPath ? 2.6 : 1.4}" fill="none"/>`;
+    }
+    if (current) dots += `<circle cx="${x}" cy="${y}" r="7" stroke="var(--blue)" fill="var(--paper)" stroke-width="2"/>`;
+    dots += `<circle cx="${x}" cy="${y}" r="${current ? 3.8 : next.length ? 3.5 : 2.5}" fill="${current ? "var(--accent)" : color}"/>`;
+  }
+  box.querySelector("svg").innerHTML = lines + dots;
+}
+
+function show() {
+  const key = path[path.length - 1];
+  const question = questions.get(key);
+  const heading = box.querySelector(".question");
+  const explanation = box.querySelector(".explain");
+  back.disabled = restart.disabled = path.length === 1;
+  box.querySelector(".controls span").textContent = question ? key : "第一候補";
+  previous.replaceChildren();
+  for (const earlier of path.slice(0, -1).filter(k => k.startsWith("#"))) {
+    const link = document.createElement("a");
+    link.href = earlier;
+    link.textContent = document.getElementById(earlier.slice(1)).textContent;
+    previous.append(link);
+  }
+  const continuation = continuations.get(key);
+  follow.hidden = !continuation;
+  if (continuation) follow.textContent = continuation[1] + " →";
+  for (const button of answers) button.hidden = !question;
+  read.hidden = !!question;
+  explanation.hidden = !!question;
+  if (question) {
+    heading.textContent = question.label + "？";
+  } else {
+    const target = document.getElementById(key.slice(1));
+    heading.textContent = target.textContent;
+    explanation.textContent = target.nextElementSibling.textContent;
+    read.href = key;
+  }
+  draw();
+}
+function choose(next) {
+  path.push(next);
+  show();
+  box.scrollIntoView({block:"nearest"});
+  if (!read.hidden) read.focus({preventScroll:true});
+}
+answers.forEach((button, i) => button.onclick = () => choose(questions.get(path[path.length - 1]).next[i]));
+follow.onclick = () => {
+  choose(continuations.get(path[path.length - 1])[0]);
+  answers[0].focus({preventScroll:true});
+};
+back.onclick = () => {
+  path.pop();
+  show();
+  (read.hidden ? answers[0] : read).focus({preventScroll:true});
+};
+restart.onclick = () => {
+  path.length = 1;
+  show();
+  answers[0].focus({preventScroll:true});
+};
+show();
+
+const sections = Array.from(document.querySelectorAll("article h2"));
+const links = document.querySelectorAll("nav a");
+function markSection() {
+  let current = 0;
+  sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= 110) current = i; });
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) current = links.length - 1;
+  links.forEach((a, i) => {
+    if (i === current) a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
+  });
+}
+markSection();
+window.addEventListener("scroll", markSection, {passive:true});
+let wasOpen;
+window.addEventListener("beforeprint", () => { wasOpen = details.open; details.open = true; });
+window.addEventListener("afterprint", () => { details.open = wasOpen; });
+</script>
+</body>
+</html>
